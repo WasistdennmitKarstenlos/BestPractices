@@ -1,6 +1,7 @@
 # Device: Method Definitions
 def toggle_status(obj):
-    obj["status"] = "off" if (obj["status"] == "on") else obj["status"] = "on"
+    obj["status"] = "off" if (obj["status"] == "on") else "on"
+
 
 # Device: Class Definition
 Device = {
