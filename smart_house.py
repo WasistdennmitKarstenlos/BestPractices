@@ -18,6 +18,35 @@ def device_new(name, location, base_power, status):
         "_class":Device
     }
 
+
+
+# Connectable: Method Definitions
+def connect(obj, ip):
+    obj["ip"] = ip
+    obj["connected"] = True
+
+def disconnect(obj):
+    obj["connected"] = False
+    
+def is_connected(obj):
+    return obj["connected"]
+    
+# Connectable: Class Definition
+Connectable = {
+    "_classname":"Connectable",
+    "_parent":None
+}
+
+# Connectable: Construction Function
+def connectable_new(ip):
+    return {
+        "connected":False,
+        "ip":ip,
+        "_class":Connectable
+    }
+
+
+
 # Call a method on an object
 def call(obj, method_name, *args):
     method = find(obj["_class"], method_name)
