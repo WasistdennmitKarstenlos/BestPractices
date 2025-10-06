@@ -5,7 +5,10 @@ def toggle_status(obj):
 # Device: Class Definition
 Device = {
     "_classname":"Device",
-    "_parent":None
+    "_parent":None,
+    "toggle_status": toggle_status,
+    "get_power_consumption": get_power_consumption,
+    "describe_device": describe_device
 }
 
 # Device: Construction Function
