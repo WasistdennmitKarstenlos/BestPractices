@@ -2,6 +2,11 @@
 def toggle_status(obj):
     obj["status"] = "off" if (obj["status"] == "on") else "on"
 
+def get_power_consumption(obj):
+    raise NotImplementedError("get_power_consumption method must be implemented in subclass")
+
+def describe_device(obj):
+    raise NotImplementedError("describe_device method must be implemented in subclass")
 
 # Device: Class Definition
 Device = {
@@ -66,3 +71,12 @@ def find(cls, method_name):
             return cls[method_name]
         cls = cls["_parent"]
     raise NotImplementedError(f"Method {method_name} is not implemented")
+
+
+
+
+device = device_new("Thermostat", "Living Room", 5.0, "off")
+call(device, "toggle_status")
+print(device["status"])  # Should print "on"
+call(device, "toggle_status")
+print(device["status"])  # Should print "off"
