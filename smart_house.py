@@ -37,7 +37,10 @@ def is_connected(obj):
 # Connectable: Class Definition
 Connectable = {
     "_classname":"Connectable",
-    "_parent":None
+    "_parent":None,
+    "connect": connect,
+    "disconnect": disconnect,
+    "is_connected": is_connected
 }
 
 # Connectable: Construction Function
