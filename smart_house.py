@@ -1,3 +1,22 @@
+# Device: Method Definitions
+def toggle_status(obj):
+    obj["status"] = "off" if (obj["status"] == "on") else obj["status"] = "on"
+
+# Device: Class Definition
+Device = {
+    "_classname":"Device",
+    "_parent":None
+}
+
+# Device: Construction Function
+def device_new(name, location, base_power, status):
+    return {
+        "name":name,
+        "location":location,
+        "base_power":base_power,
+        "status":status,
+        "_class":Device
+    }
 
 # Call a method on an object
 def call(obj, method_name, *args):
