@@ -104,9 +104,10 @@ Light = {
     "_parent": Device
 }
 
-
+bedroom_light = make(Light, "Bedtable Light", "Bedroom", 300, "off", 70)
 device = device_new("Thermostat", "Living Room", 5.0, "off")
 call(device, "toggle_status")
 print(device["status"])  # Should print "on"
 call(device, "toggle_status")
 print(device["status"])  # Should print "off"
+print(call(bedroom_light, "describe_device"))
