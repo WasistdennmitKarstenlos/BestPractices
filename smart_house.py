@@ -75,7 +75,34 @@ def find(cls, method_name):
         cls = cls["_parent"]
     raise NotImplementedError(f"Method {method_name} is not implemented")
 
+# Light: Method definitions
+def get_power_consumption(thing):
+    return round(thing['base_power'] * thing['brightness'] / 100)
 
+
+def describe_device(thing):
+    return f"The {thing['name']} is located in the {thing['location']}, is currently {thing['status']}, and is currently set to {thing['brightness']}% brightness."
+
+
+# Light: Construction definition
+def light_new(name, location, base_power, status, brightness):
+    return {
+        "name":name,
+        "location":location,
+        "base_power":base_power,
+        "status":status,
+        "_class":Light,
+        "brightness":brightness
+    }
+
+# Light: Class definition
+Light = {
+    "get_power_consumption": get_power_consumption,
+    "describe_device": describe_device,
+    "_classname": "Light",
+    "_new": light_new,
+    "_parent": Device
+}
 
 
 device = device_new("Thermostat", "Living Room", 5.0, "off")
