@@ -1,4 +1,7 @@
 # Device: Method Definitions
+def make(cls, *args):
+    return cls["_new"](*args)
+
 def toggle_status(obj):
     obj["status"] = "off" if (obj["status"] == "on") else "on"
 
