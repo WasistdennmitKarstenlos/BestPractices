@@ -160,6 +160,58 @@ Thermostat = {
 }
 
 
+# Camera: Method definitions
+def get_power_consumption(obj):
+    return obj["base_power"] * obj["resolution_factor"]
+
+
+def describe_device(obj):
+    base_description = f"The {obj['name']} is located in the {obj['location']}, is currently {obj['status']}, and is a "
+
+    res = obj["resolution_factor"]
+    if res < 5:
+        res_text = "low resolution sensor "
+    elif res < 10:
+        res_text = "medium resolution sensor "
+    else:
+        res_text = "high resolution sensor "
+
+    if call(obj, "is_connected"):
+        connection_text = f"It is currently connected to server {obj['ip']}."
+    else:
+        connection_text = "It is currently disconnected."
+    return base_description + res_text + connection_text
+
+
+# Camera: Construction definition
+def camera_new(name, location, base_power, status, resolution_factor, ip=None):
+    camera = {
+        "name": name,
+        "location": location,
+        "base_power": base_power,
+        "status": status,
+        "resolution_factor": resolution_factor,
+        "_class": Camera,
+        "connected": False,
+        "ip": ip
+    }
+    return camera
+
+
+# Camera: Class definition
+Camera = {
+    "_classname": "Camera",
+    # 2 parents, but just one spot. -> Second one (Connectable) manually.
+    "_parent": Device,
+    "_new": camera_new,
+    "get_power_consumption": get_power_consumption,
+    "describe_device": describe_device,
+    # Second parent manually:
+    "connect": connect,
+    "disconnect": disconnect,
+    "is_connected": is_connected
+}
+
 
 # Create intances of Device objects
 # Subclass Light
@@ -177,4 +229,5 @@ call(thermostat, "toggle_status")
 print(thermostat["status"])  # Should print "off"
 call(thermostat, "toggle_status")
 print(thermostat["status"])  # Should print "on"
+call(thermostat, "set_target_temperature", 22)
 print(call(thermostat, "describe_device"))
