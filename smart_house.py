@@ -118,12 +118,12 @@ def get_power_consumption(obj):
     return obj["base_power"] * abs(obj["target_temperature"] - obj["room_temperature"])
 
 def describe_device(obj):
-    base_description = f"The {obj['name']} is located in the {obj['location']}, is currently {obj['status']}, and is currently set to {obj['target_temperature']} degrees Celsius in an {obj['room_temperature']} degree room."
+    base_description = f"The {obj['name']} is located in the {obj['location']}, is currently {obj['status']}, and is currently set to {obj['target_temperature']} degrees Celsius in an {obj['room_temperature']} degree room. "
 
-    if obj[is_connected]:
-        connection_text = f"It is currently connected to server {obj['ip']}"
+    if call(obj, "is_connected"):
+        connection_text = f"It is currently connected to server {obj['ip']}."
     else:
-        connection_text = "It is currently disconnected"
+        connection_text = "It is currently disconnected."
     return base_description + connection_text
 
 
@@ -140,6 +140,7 @@ def thermostat_new(name, location, base_power, status, room_temperature, target_
         "connected": False,
         "ip": ip
     }
+    return thermostat
 
 
 # Thermostat: Class definition
@@ -160,8 +161,8 @@ Thermostat = {
 
 
 
-
-
+# Create intances of Device objects
+# Subclass Light
 bedroom_light = make(Light, "Bedtable Light", "Bedroom", 300, "off", 70)
 device = device_new("Thermostat", "Living Room", 5.0, "off")
 call(device, "toggle_status")
@@ -169,3 +170,11 @@ print(device["status"])  # Should print "on"
 call(device, "toggle_status")
 print(device["status"])  # Should print "off"
 print(call(bedroom_light, "describe_device"))
+
+# Subclass Thermostat
+thermostat = make(Thermostat, "Towel Thermostat", "Bathroom", 1200, "on", 18, 24)
+call(thermostat, "toggle_status")
+print(thermostat["status"])  # Should print "off"
+call(thermostat, "toggle_status")
+print(thermostat["status"])  # Should print "on"
+print(call(thermostat, "describe_device"))
