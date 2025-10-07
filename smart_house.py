@@ -68,12 +68,25 @@ def call(obj, method_name, *args):
     return method(obj, *args)
 
 # Find a method in the class hierarchy
+# Multiple inheritance, recursively
 def find(cls, method_name):
-    while cls is not None:
-        if method_name in cls:
-            return cls[method_name]
-        cls = cls["_parent"]
+    # Search directly in class
+    if method_name in cls:
+        return cls[method_name]
+    # Just one parent
+    if "_parent" in cls and cls["_parent"] is not None:
+        return find(cls["_parent"], method_name)
+    # Multiple Parents
+    if "_parents" in cls:
+        for parent in cls["_parents"]:
+            try:
+                return find(parent, method_name)
+            except NotImplementedError:
+                pass
+    # Nothing found
     raise NotImplementedError(f"Method {method_name} is not implemented")
+
+
 
 # Light: Method definitions
 def get_power_consumption(thing):
