@@ -89,11 +89,11 @@ def find(cls, method_name):
 
 
 # Light: Method definitions
-def get_power_consumption(thing):
+def light_get_power_consumption(thing):
     return round(thing['base_power'] * thing['brightness'] / 100)
 
 
-def describe_device(thing):
+def light_describe_device(thing):
     return f"The {thing['name']} is located in the {thing['location']}, is currently {thing['status']}, and is currently set to {thing['brightness']}% brightness."
 
 
@@ -110,8 +110,8 @@ def light_new(name, location, base_power, status, brightness):
 
 # Light: Class definition
 Light = {
-    "get_power_consumption": get_power_consumption,
-    "describe_device": describe_device,
+    "get_power_consumption": light_get_power_consumption,
+    "describe_device": light_describe_device,
     "_classname": "Light",
     "_new": light_new,
     "_parent": Device
@@ -126,11 +126,11 @@ def set_target_temperature(obj, temperature):
 def get_target_temperature(obj):
     return obj["target_temperature"]
 
-def get_power_consumption(obj):
+def thermostat_get_power_consumption(obj):
     # Exercise sheet -> consumption = base_power * |target_temperature - room_temperature|
     return obj["base_power"] * abs(obj["target_temperature"] - obj["room_temperature"])
 
-def describe_device(obj):
+def thermostat_describe_device(obj):
     base_description = f"The {obj['name']} is located in the {obj['location']}, is currently {obj['status']}, and is currently set to {obj['target_temperature']} degrees Celsius in an {obj['room_temperature']} degree room. "
 
     if call(obj, "is_connected"):
@@ -163,17 +163,17 @@ Thermostat = {
     "_new": thermostat_new,
     "set_target_temperature": set_target_temperature,
     "get_target_temperature": get_target_temperature,
-    "get_power_consumption": get_power_consumption,
-    "describe_device": describe_device,
+    "get_power_consumption": thermostat_get_power_consumption,
+    "describe_device": thermostat_describe_device,
 }
 
 
 
 # Camera: Method definitions
-def get_power_consumption(obj):
+def camera_get_power_consumption(obj):
     return obj["base_power"] * obj["resolution_factor"]
 
-def describe_device(obj):
+def camera_describe_device(obj):
     base_description = f"The {obj['name']} is located in the {obj['location']}, is currently {obj['status']}, and is a "
 
     res = obj["resolution_factor"]
@@ -211,8 +211,8 @@ Camera = {
     "_classname": "Camera",
     "_parents": [Device, Connectable],
     "_new": camera_new,
-    "get_power_consumption": get_power_consumption,
-    "describe_device": describe_device,
+    "get_power_consumption": camera_get_power_consumption,
+    "describe_device": camera_describe_device,
 }
 
 
