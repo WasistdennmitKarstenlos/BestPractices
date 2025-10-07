@@ -73,9 +73,6 @@ def find(cls, method_name):
     # Search directly in class
     if method_name in cls:
         return cls[method_name]
-    # Just one parent
-    if "_parent" in cls and cls["_parent"] is not None:
-        return find(cls["_parent"], method_name)
     # Multiple Parents
     if "_parents" in cls:
         for parent in cls["_parents"]:
@@ -83,6 +80,9 @@ def find(cls, method_name):
                 return find(parent, method_name)
             except NotImplementedError:
                 pass
+    # Just one parent
+    if "_parent" in cls and cls["_parent"] is not None:
+        return find(cls["_parent"], method_name)
     # Nothing found
     raise NotImplementedError(f"Method {method_name} is not implemented")
 
