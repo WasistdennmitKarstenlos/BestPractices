@@ -235,9 +235,13 @@ call(thermostat, "toggle_status")
 print(thermostat["status"])  # Should print "on"
 call(thermostat, "set_target_temperature", 22)
 print(call(thermostat, "describe_device"))
+print("Power consumption:", call(thermostat, "get_power_consumption"))
 
 # Subclass Camera
 living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8)
 print(call(living_room_camera, "describe_device"))
 call(living_room_camera, "connect", "192.168.0.101")
 print(call(living_room_camera, "describe_device"))
+call(living_room_camera, "disconnect")
+print(call(living_room_camera, "describe_device"))
+print("Power consumption:", call(living_room_camera, "get_power_consumption"))
