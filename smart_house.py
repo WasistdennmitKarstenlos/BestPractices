@@ -159,17 +159,12 @@ def thermostat_new(name, location, base_power, status, room_temperature, target_
 # Thermostat: Class definition
 Thermostat = {
     "_classname": "Thermostat",
-    # 2 parents, but just one spot. -> Second one (Connectable) manually.
-    "_parent": Device,
+    "_parents": [Device, Connectable],
     "_new": thermostat_new,
     "set_target_temperature": set_target_temperature,
     "get_target_temperature": get_target_temperature,
     "get_power_consumption": get_power_consumption,
     "describe_device": describe_device,
-    # Second parent manually:
-    "connect": connect,
-    "disconnect": disconnect,
-    "is_connected": is_connected
 }
 
 
@@ -214,15 +209,10 @@ def camera_new(name, location, base_power, status, resolution_factor, ip=None):
 # Camera: Class definition
 Camera = {
     "_classname": "Camera",
-    # 2 parents, but just one spot. -> Second one (Connectable) manually.
-    "_parent": Device,
+    "_parents": [Device, Connectable],
     "_new": camera_new,
     "get_power_consumption": get_power_consumption,
     "describe_device": describe_device,
-    # Second parent manually:
-    "connect": connect,
-    "disconnect": disconnect,
-    "is_connected": is_connected
 }
 
 
