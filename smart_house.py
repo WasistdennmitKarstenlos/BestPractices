@@ -104,14 +104,14 @@ Light = {
     "_parent": Device
 }
 
+
+
 # Thermostat: Method definitions
 def set_target_temperature(obj, temperature):
     obj["target_temperature"] = temperature
 
-
 def get_target_temperature(obj):
     return obj["target_temperature"]
-
 
 def get_power_consumption(obj):
     # Exercise sheet -> consumption = base_power * |target_temperature - room_temperature|
@@ -160,21 +160,21 @@ Thermostat = {
 }
 
 
+
 # Camera: Method definitions
 def get_power_consumption(obj):
     return obj["base_power"] * obj["resolution_factor"]
-
 
 def describe_device(obj):
     base_description = f"The {obj['name']} is located in the {obj['location']}, is currently {obj['status']}, and is a "
 
     res = obj["resolution_factor"]
     if res < 5:
-        res_text = "low resolution sensor "
+        res_text = "low resolution sensor. "
     elif res < 10:
-        res_text = "medium resolution sensor "
+        res_text = "medium resolution sensor. "
     else:
-        res_text = "high resolution sensor "
+        res_text = "high resolution sensor. "
 
     if call(obj, "is_connected"):
         connection_text = f"It is currently connected to server {obj['ip']}."
@@ -213,7 +213,8 @@ Camera = {
 }
 
 
-# Create intances of Device objects
+
+# Create Instances of Device objects
 # Subclass Light
 bedroom_light = make(Light, "Bedtable Light", "Bedroom", 300, "off", 70)
 device = device_new("Thermostat", "Living Room", 5.0, "off")
@@ -231,3 +232,9 @@ call(thermostat, "toggle_status")
 print(thermostat["status"])  # Should print "on"
 call(thermostat, "set_target_temperature", 22)
 print(call(thermostat, "describe_device"))
+
+# Subclass Camera
+living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8)
+print(call(living_room_camera, "describe_device"))
+call(living_room_camera, "connect", "192.168.0.101")
+print(call(living_room_camera, "describe_device"))
