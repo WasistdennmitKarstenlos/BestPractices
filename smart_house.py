@@ -104,6 +104,64 @@ Light = {
     "_parent": Device
 }
 
+# Thermostat: Method definitions
+def set_target_temperature(obj, temperature):
+    obj["target_temperature"] = temperature
+
+
+def get_target_temperature(obj):
+    return obj["target_temperature"]
+
+
+def get_power_consumption(obj):
+    # Exercise sheet -> consumption = base_power * |target_temperature - room_temperature|
+    return obj["base_power"] * abs(obj["target_temperature"] - obj["room_temperature"])
+
+def describe_device(obj):
+    base_description = f"The {obj['name']} is located in the {obj['location']}, is currently {obj['status']}, and is currently set to {obj['target_temperature']} degrees Celsius in an {obj['room_temperature']} degree room."
+
+    if obj[is_connected]:
+        connection_text = f"It is currently connected to server {obj['ip']}"
+    else:
+        connection_text = "It is currently disconnected"
+    return base_description + connection_text
+
+
+# Thermostat: Construction definition
+def thermostat_new(name, location, base_power, status, room_temperature, target_temperature, ip=None):
+    thermostat = {
+        "name": name,
+        "location": location,
+        "base_power": base_power,
+        "status": status,
+        "room_temperature": room_temperature,
+        "target_temperature": target_temperature,
+        "_class": Thermostat,
+        "connected": False,
+        "ip": ip
+    }
+
+
+# Thermostat: Class definition
+Thermostat = {
+    "_classname": "Thermostat",
+    # 2 parents, but just one spot. -> Second one (Connectable) manually.
+    "_parent": Device,
+    "_new": thermostat_new,
+    "set_target_temperature": set_target_temperature,
+    "get_target_temperature": get_target_temperature,
+    "get_power_consumption": get_power_consumption,
+    "describe_device": describe_device,
+    # Second parent manually:
+    "connect": connect,
+    "disconnect": disconnect,
+    "is_connected": is_connected
+}
+
+
+
+
+
 bedroom_light = make(Light, "Bedtable Light", "Bedroom", 300, "off", 70)
 device = device_new("Thermostat", "Living Room", 5.0, "off")
 call(device, "toggle_status")
