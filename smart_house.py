@@ -68,19 +68,32 @@ def call(obj, method_name, *args):
     return method(obj, *args)
 
 # Find a method in the class hierarchy
+# Multiple inheritance, recursively
 def find(cls, method_name):
-    while cls is not None:
-        if method_name in cls:
-            return cls[method_name]
-        cls = cls["_parent"]
+    # Search directly in class
+    if method_name in cls:
+        return cls[method_name]
+    # Multiple Parents
+    if "_parents" in cls:
+        for parent in cls["_parents"]:
+            try:
+                return find(parent, method_name)
+            except NotImplementedError:
+                pass
+    # Just one parent
+    if "_parent" in cls and cls["_parent"] is not None:
+        return find(cls["_parent"], method_name)
+    # Nothing found
     raise NotImplementedError(f"Method {method_name} is not implemented")
 
+
+
 # Light: Method definitions
-def get_power_consumption(thing):
+def light_get_power_consumption(thing):
     return round(thing['base_power'] * thing['brightness'] / 100)
 
 
-def describe_device(thing):
+def light_describe_device(thing):
     return f"The {thing['name']} is located in the {thing['location']}, is currently {thing['status']}, and is currently set to {thing['brightness']}% brightness."
 
 
@@ -97,13 +110,115 @@ def light_new(name, location, base_power, status, brightness):
 
 # Light: Class definition
 Light = {
-    "get_power_consumption": get_power_consumption,
-    "describe_device": describe_device,
+    "get_power_consumption": light_get_power_consumption,
+    "describe_device": light_describe_device,
     "_classname": "Light",
     "_new": light_new,
     "_parent": Device
 }
 
+
+
+# Thermostat: Method definitions
+def set_target_temperature(obj, temperature):
+    obj["target_temperature"] = temperature
+
+def get_target_temperature(obj):
+    return obj["target_temperature"]
+
+def thermostat_get_power_consumption(obj):
+    # Exercise sheet -> consumption = base_power * |target_temperature - room_temperature|
+    return obj["base_power"] * abs(obj["target_temperature"] - obj["room_temperature"])
+
+def thermostat_describe_device(obj):
+    base_description = f"The {obj['name']} is located in the {obj['location']}, is currently {obj['status']}, and is currently set to {obj['target_temperature']} degrees Celsius in an {obj['room_temperature']} degree room. "
+
+    if call(obj, "is_connected"):
+        connection_text = f"It is currently connected to server {obj['ip']}."
+    else:
+        connection_text = "It is currently disconnected."
+    return base_description + connection_text
+
+
+# Thermostat: Construction definition
+def thermostat_new(name, location, base_power, status, room_temperature, target_temperature, ip=None):
+    thermostat = {
+        "name": name,
+        "location": location,
+        "base_power": base_power,
+        "status": status,
+        "room_temperature": room_temperature,
+        "target_temperature": target_temperature,
+        "_class": Thermostat,
+        "connected": False,
+        "ip": ip
+    }
+    return thermostat
+
+
+# Thermostat: Class definition
+Thermostat = {
+    "_classname": "Thermostat",
+    "_parents": [Device, Connectable],
+    "_new": thermostat_new,
+    "set_target_temperature": set_target_temperature,
+    "get_target_temperature": get_target_temperature,
+    "get_power_consumption": thermostat_get_power_consumption,
+    "describe_device": thermostat_describe_device,
+}
+
+
+
+# Camera: Method definitions
+def camera_get_power_consumption(obj):
+    return obj["base_power"] * obj["resolution_factor"]
+
+def camera_describe_device(obj):
+    base_description = f"The {obj['name']} is located in the {obj['location']}, is currently {obj['status']}, and is a "
+
+    res = obj["resolution_factor"]
+    if res < 5:
+        res_text = "low resolution sensor. "
+    elif res < 10:
+        res_text = "medium resolution sensor. "
+    else:
+        res_text = "high resolution sensor. "
+
+    if call(obj, "is_connected"):
+        connection_text = f"It is currently connected to server {obj['ip']}."
+    else:
+        connection_text = "It is currently disconnected."
+    return base_description + res_text + connection_text
+
+
+# Camera: Construction definition
+def camera_new(name, location, base_power, status, resolution_factor, ip=None):
+    camera = {
+        "name": name,
+        "location": location,
+        "base_power": base_power,
+        "status": status,
+        "resolution_factor": resolution_factor,
+        "_class": Camera,
+        "connected": False,
+        "ip": ip
+    }
+    return camera
+
+
+# Camera: Class definition
+Camera = {
+    "_classname": "Camera",
+    "_parents": [Device, Connectable],
+    "_new": camera_new,
+    "get_power_consumption": camera_get_power_consumption,
+    "describe_device": camera_describe_device,
+}
+
+
+
+# Create Instances of Device objects
+# Subclass Light
 bedroom_light = make(Light, "Bedtable Light", "Bedroom", 300, "off", 70)
 device = device_new("Thermostat", "Living Room", 5.0, "off")
 call(device, "toggle_status")
@@ -111,3 +226,22 @@ print(device["status"])  # Should print "on"
 call(device, "toggle_status")
 print(device["status"])  # Should print "off"
 print(call(bedroom_light, "describe_device"))
+
+# Subclass Thermostat
+thermostat = make(Thermostat, "Towel Thermostat", "Bathroom", 1200, "on", 18, 24)
+call(thermostat, "toggle_status")
+print(thermostat["status"])  # Should print "off"
+call(thermostat, "toggle_status")
+print(thermostat["status"])  # Should print "on"
+call(thermostat, "set_target_temperature", 22)
+print(call(thermostat, "describe_device"))
+print("Power consumption:", call(thermostat, "get_power_consumption"))
+
+# Subclass Camera
+living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8)
+print(call(living_room_camera, "describe_device"))
+call(living_room_camera, "connect", "192.168.0.101")
+print(call(living_room_camera, "describe_device"))
+call(living_room_camera, "disconnect")
+print(call(living_room_camera, "describe_device"))
+print("Power consumption:", call(living_room_camera, "get_power_consumption"))
