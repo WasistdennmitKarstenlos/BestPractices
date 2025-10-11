@@ -1,3 +1,75 @@
+#SmartHouseManagement: Class Definition
+SmartHouseManagement = {"_classname": "SmartHouseManagement",
+                        "lights": [],
+                        "cameras": [],
+                        "thermostats": []}
+#SmartHouseManagement: Construction Function
+def new_shm(device):
+    if device["_class"] == Light:
+        SmartHouseManagement["lights"].append(device)
+    elif device["_class"] == Camera:
+        SmartHouseManagement["cameras"].append(device)
+    elif device["_class"] == Thermostat:
+        SmartHouseManagement["thermostats"].append(device)
+
+#Filter for room and kind off device
+#Probably improve structure
+def shm_filter(search_type=None, search_room=None):
+    filtered = []
+    if search_type != None:
+        if search_type == Light:
+            index = "lights"
+        elif search_type == Camera:
+            index = "cameras"
+        elif search_type == Thermostat:
+            index = "thermostats"
+        for device in SmartHouseManagement[index]:
+            filtered.append(device)
+    else:
+        for device in SmartHouseManagement["lights"]:
+            filtered.append(device) 
+        for device in SmartHouseManagement["cameras"]:
+            filtered.append(device)
+        for device in SmartHouseManagement["thermostats"]:
+            filtered.append(device)
+    
+    if search_room != None:
+        for device in filtered:
+            if device["location"] != search_room:
+                filtered.remove(device)
+    return filtered
+
+# still buggy, I'll work on it till tuesday
+def get_all_connected_devices(ip=None):
+    filtered = []
+    for device in SmartHouseManagement["cameras"]:
+        filtered.append(device)
+    for device in SmartHouseManagement["thermostats"]:
+        filtered.append(device)
+    if ip != None:
+        for device in filtered:
+            if device["ip"] != ip:
+                filtered.remove(device)
+    for device in filtered:
+        if device["status"] == "off" :
+            filtered.remove(device)
+    for device in filtered:
+        if call(device, "is_connected") == False:
+            filtered.remove(device)
+    return [[call(device, "describe_device"), call(device, "get_power_consumption")] for device in filtered]
+    
+        
+
+#takes the filtered devices from "def shm_filter" and returns the total power consumption
+def calculate_total_power_consumption(search_type=None, search_room=None):
+    total_power_consumption = 0
+    for device in shm_filter(search_type, search_room):
+        total_power_consumption += call(device, "get_power_consumption")
+    return total_power_consumption
+
+def get_all_device_description(search_type=None, search_room=None):
+    return [call(device, "describe_device") for device in shm_filter(search_type, search_room)]
+
 # Device: Method Definitions
 def make(cls, *args):
     return cls["_new"](*args)
@@ -99,7 +171,7 @@ def light_describe_device(thing):
 
 # Light: Construction definition
 def light_new(name, location, base_power, status, brightness):
-    return {
+    light = {
         "name":name,
         "location":location,
         "base_power":base_power,
@@ -107,6 +179,8 @@ def light_new(name, location, base_power, status, brightness):
         "_class":Light,
         "brightness":brightness
     }
+    new_shm(light)
+    return light
 
 # Light: Class definition
 Light = {
@@ -153,6 +227,7 @@ def thermostat_new(name, location, base_power, status, room_temperature, target_
         "connected": False,
         "ip": ip
     }
+    new_shm(thermostat)
     return thermostat
 
 
@@ -203,6 +278,7 @@ def camera_new(name, location, base_power, status, resolution_factor, ip=None):
         "connected": False,
         "ip": ip
     }
+    new_shm(camera)
     return camera
 
 
@@ -286,3 +362,42 @@ print(call(living_room_camera, "describe_device"))
 
 print(">Power Consumption")
 print(call(living_room_camera, "get_power_consumption"))
+
+# calculate_total_power_consumption
+print(">Total Power Consumption")
+light1 = make(Light, "Bed Light", "Bathroom", 100, "on", 80)
+light2 = make(Light, "Desk Light", "Office", 120, "on", 60)
+light3 = make(Light, "Bathroom Light", "Bathroom", 80, "off", 90)
+
+total = calculate_total_power_consumption(search_type=Light)
+print("Total power consumption:", total, "\n")
+
+total1 = calculate_total_power_consumption(search_room="Bathroom")
+print("Total power consumption in Bathroom:", total1, "\n")
+
+#get_all_device_description
+print(">Description of all devices")
+
+description1 = get_all_device_description()
+print("Description of all devices:", description1, "\n")
+
+description2 = get_all_device_description(search_room="Bathroom")
+print("Description of all devices in Bathroom:", description2, "\n")
+
+description3 = get_all_device_description(search_type=Light, search_room="Bathroom")
+print("Description of all lights in Bathroom:", description3, "\n")
+
+# get_all_connected_devices
+print(">All connected devices")
+connected1 = get_all_connected_devices()
+print("This are all connected devices:", connected1, "\n")
+
+connected2 = get_all_connected_devices("10.0.0.1")
+print("This are all connected devices with the following ip adress: 10.0.0.1", connected2, "\n")
+
+print(">Connecting Camera")
+call(living_room_camera, "connect", "10.0.0.1")
+connected1 = get_all_connected_devices()
+connected2 = get_all_connected_devices("10.0.0.1")
+print("This are all connected devices:", connected1, "\n")
+print("This are all connected devices with the following ip adress: 10.0.0.1", connected2, "\n")
