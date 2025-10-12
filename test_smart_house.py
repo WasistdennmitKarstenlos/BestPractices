@@ -1,4 +1,8 @@
 import smart_house as sm
+import time
+
+TEST_STATES = ("PASS", "FAIL", "ERROR")
+PASS, FAIL, ERROR = TEST_STATES
 
 # Device Test Cases
 def test_device_create():
@@ -59,21 +63,29 @@ def test_connectable_is_connected_disconnected():
 def test_connectable_is_connected_connected():
     c = sm.connectable_new()
     c["_class"]["connect"](c, "10.10.10.3")
-    assert c["_class"]["is_connected"](c) == True
+    assert c["_class"]["is_connected"](c) == True    
 
-        
-all_tests = [test_device_create,
-             test_device_toggle_status_on, 
-             test_toggle_status_off, 
-             test_device_get_power_consumption_not_implemented, 
-             test_device_describe_device_not_implemented,
-             test_connectable_create,
-             test_connectable_connect,
-             test_connectable_disconnect,
-             test_connectable_is_connected_disconnected,
-             test_connectable_is_connected_connected
-             ]
+# Run all tests
+def run_tests():
+    print("======Test Suite Start======")
+    test_results = {PASS:0, FAIL:0, ERROR:0}
+    
+    start = time.perf_counter()
+    for (name, test) in globals().items():
+        if not name.startswith("test_"):
+            continue
+        try:
+            test()
+            result = PASS
+            test_results[PASS] += 1
+        except AssertionError:
+            result = FAIL
+            test_results[FAIL] += 1
+        except Exception:
+            result = ERROR
+            test_results[ERROR] += 1
+        dur = time.perf_counter() - start     
+        print(f"{test.__name__}: {result} in {dur:.4f}s")   
+    print(f"======={test_results[PASS]} passed, {test_results[FAIL]} failed, {test_results[ERROR]} error=======")
 
-for func in all_tests:
-    func()
-print("All tests passed.")
+run_tests()
