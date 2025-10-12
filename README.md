@@ -46,26 +46,34 @@ We do:
 
 ## Test Cases
 ### test_device_create
-This test case checks, if an object of the class "device" is created correctly. 
+Unit test to check, if an object of the class "device" is created correctly. 
 
 ### test_device_toggle_status_on
+Unit test to check, if an object of the class "device" toggled to status "on" correctly. 
 
 ### test_toggle_status_off
+Unit test to check, if an object of the class "device" toggled to status "on" correctly. 
 
 ### test_device_get_power_consumption_not_implemented
+Error Test to check, if calling the abstract method get_power_consumption() throws a NotImplementedError.
 
 ### test_device_describe_device_not_implemented
+Error Test to check, if calling the abstract method describe_device() throws a NotImplementedError.
 
 ### test_connectable_create
+Unit test to check, if an object of the class "connectable" is created correctly. 
 
 ### test_connectable_connect
+Unit test to check, if an object of the class "connectable" can be connected and if the ip and connected status are set correctly. 
 
 ### test_connectable_disconnect
+Unit test to check, if an object of the class "connectable" can be disconnected and if the ip remains, while the status is set to "disconnected". 
 
 ### test_connectable_is_connected_disconnected
+Unit test to check, if the "is_connected()" method for an object of the class "connectable" returns the correct status when the object is disconnected.
 
 ### test_connectable_is_connected_connected
-
+Unit test to check, if the "is_connected()" method for an object of the class "connectable" returns the correct status when the object is connected.
 
 
 ## Use of Generative AI
