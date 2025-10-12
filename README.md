@@ -2,9 +2,20 @@
 This software allows managing your smart home. 
 
 
-## Objects and Functions
+## Classes
+Our software uses the following classes: 
+- Parent Classes
+    - Device (Abstract)
+    - Connectable
+- Subclasses
+    - Light
+    - Thermostat
+    - Camera
+- Smart Home Class
+
 ### Parent Classes
 
+### Subclasses
 ### Devices
 #### Light
 #### Camera 
@@ -15,34 +26,20 @@ This software allows managing your smart home.
 
 # Testing
 ## Testing Strategy
-Our testing strategy revolves around the following classes:  
-
-- Parent Classes
-    - Device
-    - Connectable
-- Subclasses
-    - Light
-    - Thermostat
-    - Camera
-- Smart Home Class
-
-
-We will employ the following test types: 
+For our testing strategy we will employ the following test types: 
 - Unit Tests: Test individual methods of each class in isolation. 
 - Positive Tests: We test that the system behaves as expected with valid inputs. 
 - Negative Tests: We test that the system behaves as expected with invalid inputs. 
 - Boundary Tests: We test the edges of valid input ranges. (ex: brightness > 100)
 - Error Tests: We test if the system triggers exceptions where expected. 
 
-
 We do:
 - ... not use external frameworks
-- ... collect the execution time of our tests
+- ... implement a automatic discovery of test cases in our test_smart_house.py file
+- ... measure the execution time of our tests
 - ... provide the functionality to run only selected tests using the --select pattern parameter
+- ... ensure that only functions are called as tests and not variables
 
-
-
-- Measure execution time and print pass, fail, error.
 
 ## Test Cases
 ### test_device_create
