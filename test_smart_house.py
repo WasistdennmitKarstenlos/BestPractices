@@ -34,3 +34,46 @@ def test_device_describe_device_not_implemented():
         pass
     else:
         assert False, "NotImplementedError was not raised"
+
+
+# Connectable Test Cases
+def test_connectable_create():
+    c = sm.connectable_new()
+    assert c["ip"] == "" and c["connected"] == False
+
+def test_connectable_connect():
+    c = sm.connectable_new()
+    c["_class"]["connect"](c, "10.10.10.3")
+    assert c["connected"] == True and c["ip"] == "10.10.10.3"
+    
+def test_connectable_disconnect():
+    c = sm.connectable_new()
+    c["_class"]["connect"](c, "10.10.10.3")
+    c["_class"]["disconnect"](c)
+    assert c["connected"] == False and c["ip"] == "10.10.10.3"
+    
+def test_connectable_is_connected_disconnected():
+    c = sm.connectable_new()    
+    assert c["_class"]["is_connected"](c) == False
+    
+def test_connectable_is_connected_connected():
+    c = sm.connectable_new()
+    c["_class"]["connect"](c, "10.10.10.3")
+    assert c["_class"]["is_connected"](c) == True
+
+        
+all_tests = [test_device_create,
+             test_device_toggle_status_on, 
+             test_toggle_status_off, 
+             test_device_get_power_consumption_not_implemented, 
+             test_device_describe_device_not_implemented,
+             test_connectable_create,
+             test_connectable_connect,
+             test_connectable_disconnect,
+             test_connectable_is_connected_disconnected,
+             test_connectable_is_connected_connected
+             ]
+
+for func in all_tests:
+    func()
+print("All tests passed.")
