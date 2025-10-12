@@ -53,10 +53,10 @@ Connectable = {
 }
 
 # Connectable: Construction Function
-def connectable_new(ip):
+def connectable_new():
     return {
         "connected":False,
-        "ip":ip,
+        "ip":"",
         "_class":Connectable
     }
 
