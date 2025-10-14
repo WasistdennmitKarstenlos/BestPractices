@@ -69,6 +69,7 @@ def test_connectable_is_connected_connected():
 
 # Sub-Classes
 # Light Test Cases
+# Unit tests
 def test_light_create():
     l = sm.light_new("Living Room Light","Living Room",60,"off", 800)
     assert l["name"] == "Living Room Light" and l["location"] == "Living Room" and l["base_power"] == 60 and l["status"] == "off" and l["brightness"] == 800
@@ -101,6 +102,7 @@ def test_light_toggle_status_off():
 
 
 # Thermostat Test Cases
+# Unit tests
 def test_thermostat_create():
     t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25)
     assert t["name"] == "Living Room Thermostat" and t["location"] == "Living Room" and t["base_power"] == 1500 and t["status"] == "on" and t["room_temperature"] == 22 and t["target_temperature"] == 22
@@ -162,16 +164,17 @@ def test_thermostat_toggle_status_off():
 
 
 # Camera Test Cases
+# Unit tests
 def test_camera_create():
-    c = sm.camera_new("Front Door Camera","Front Door",5,"on", "1080p", "10.0.0.1")
+    c = sm.camera_new("Front Door Camera","Front Door",5,"on", 7, "10.0.0.1")
     assert c["name"] == "Front Door Camera" and c["location"] == "Front Door" and c["base_power"] == 5 and c["status"] == "on" and c["resolution"] == "1080p" and c["ip"] == "10.0.0.1"
 
 def test_camera_get_power_consumption_on():
-    c = sm.camera_new("Front Door Camera","Front Door",5,"on", "1080p", "10.0.0.1")
-    assert c["_class"]["get_power_consumption"](c) == 5
+    c = sm.camera_new("Front Door Camera","Front Door",5,"on", 7, "10.0.0.1")
+    assert c["_class"]["get_power_consumption"](c) == 35
 
 def test_camera_get_power_consumption_off():
-    c = sm.camera_new("Front Door Camera","Front Door",5,"off", "1080p", "10.0.0.1")
+    c = sm.camera_new("Front Door Camera","Front Door",5,"off", 7, "10.0.0.1")
     assert c["_class"]["get_power_consumption"](c) == 0
 
 # checks if inheritance from connectable works
