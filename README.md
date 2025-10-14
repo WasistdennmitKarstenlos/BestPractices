@@ -43,6 +43,7 @@ We do:
 
 ## Test Cases
 ### Parent Classes
+### Device
 ### test_device_create
 Unit test to check, if an object of the class "device" is created correctly. 
 
@@ -58,6 +59,7 @@ Error Test to check, if calling the abstract method get_power_consumption() thro
 ### test_device_describe_device_not_implemented
 Error Test to check, if calling the abstract method describe_device() throws a NotImplementedError.
 
+### Connectable
 ### test_connectable_create
 Unit test to check, if an object of the class "connectable" is created correctly. 
 
@@ -73,7 +75,10 @@ Unit test to check, if the "is_connected()" method for an object of the class "c
 ### test_connectable_is_connected_connected
 Unit test to check, if the "is_connected()" method for an object of the class "connectable" returns the correct status when the object is connected.
 
+
 ### Subclasses
+### Light
+### Unit Tests
 ### test_light_create
 Unit test to check, if an object of the class "light" is created correctly.
 
@@ -92,6 +97,9 @@ Unit test to check, if the "toggle_status()" method for an object of the class "
 ### test_light_toggle_status_off
 Unit test to check, if the "toggle_status()" method for an object of the class "light" correctly changes the status from "on" to "off".
 
+
+### Thermostat
+### Unit Tests
 ### test_thermostat_create
 Unit test to check if a Thermostat object is created correctly with all expected attributes: name, location, base_power, status, room_temperature, and target_temperature.
 
@@ -124,5 +132,40 @@ Unit test to verify that "toggle_status()" correctly changes the Thermostat’s 
 
 ### test_thermostat_toggle_status_off
 Unit test to verify that "toggle_status()" correctly changes the Thermostat’s status from on to off.
+
+
+### Camera
+### Unit Tests
+### test_camera_create  
+Unit test to verify that creating an object of the class Camera correctly assigns the expected attribute values such as name, location, base_power, status, resolution, and ip.
+
+### test_camera_get_power_consumption_on  
+Unit test to check that the method "get_power_consumption" correctly returns the power consumption when the camera is turned on.
+
+### test_camera_get_power_consumption_off 
+Unit test to ensure that the method "get_power_consumption" returns 0 when the camera is turned off.
+
+### test_camera_connect 
+Unit test to verify that the method "connect" correctly sets connected to True and assigns the provided ip address.
+
+### test_camera_disconnect
+Unit test to check that the method "disconnect" sets connected to False while keeping the ip value unchanged.
+
+### test_camera_describe_device_low_res_disconnected 
+Unit test to ensure that the method "describe_device" correctly identifies a low resolution sensor and indicates that the camera is disconnected.
+
+### test_camera_describe_device_medium_res_connected  
+Unit test to check that the method "describe_device" returns the correct description for a medium resolution sensor that is currently connected to a specific server.
+
+### test_camera_describe_device_high_res_off
+Unit test to verify that the method "describe_device" correctly identifies a high resolution sensor that is turned off and disconnected.
+
+### test_camera_toggle_status_on 
+Unit test to check if the method "toggle_status" correctly changes the status of the camera from off to on.
+
+### test_camera_toggle_status_off 
+Unit test to check if the method "toggle_status" correctly changes the status of the camera from on to off.
+
+
 
 ## Use of Generative AI
