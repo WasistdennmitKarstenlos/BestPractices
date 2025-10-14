@@ -4,6 +4,7 @@ import time
 TEST_STATES = ("PASS", "FAIL", "ERROR")
 PASS, FAIL, ERROR = TEST_STATES
 
+# Parent-Classes
 # Device Test Cases
 def test_device_create():
     d = sm.device_new("Generic device","Living Room",100,"off")
@@ -63,7 +64,40 @@ def test_connectable_is_connected_disconnected():
 def test_connectable_is_connected_connected():
     c = sm.connectable_new()
     c["_class"]["connect"](c, "10.10.10.3")
-    assert c["_class"]["is_connected"](c) == True    
+    assert c["_class"]["is_connected"](c) == True
+
+
+# Sub-Classes
+# Light Test Cases
+def test_light_create():
+    l = sm.light_new("Living Room Light","Living Room",60,"off", 800)
+    assert l["name"] == "Living Room Light" and l["location"] == "Living Room" and l["base_power"] == 60 and l["status"] == "off" and l["brightness"] == 800
+
+def test_light_get_power_consumption_on():
+    l = sm.light_new("Living Room Light","Living Room",60,"on", 800)
+    power_consumption = l["_class"]["get_power_consumption"](l)
+    assert power_consumption == 60 * 800 / 100
+
+def test_light_get_power_consumption_off():
+    l = sm.light_new("Living Room Light","Living Room",60,"off", 800)
+    power_consumption = l["_class"]["get_power_consumption"](l)
+    assert power_consumption == 0
+
+def test_light_describe_device():
+    l = sm.light_new("Living Room Light","Living Room",60,"on", 800)
+    description = l["_class"]["describe_device"](l)
+    assert description == "The Living Room Light is located in the Living Room, is currently on, and is currently set to 800% brightness."
+
+def test_light_toggle_status_on():
+    l = sm.light_new("Living Room Light","Living Room",60,"off", 800)
+    l["_class"]["toggle_status"](l)
+    assert l["status"] == "on"
+
+def test_light_toggle_status_off():
+    l = sm.light_new("Living Room Light","Living Room",60,"on", 800)
+    l["_class"]["toggle_status"](l)
+    assert l["status"] == "off"
+
 
 # Run all tests
 def run_tests():
