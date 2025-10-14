@@ -99,6 +99,65 @@ def test_light_toggle_status_off():
     assert l["status"] == "off"
 
 
+# Thermostat Test Cases
+def test_thermostat_create():
+    t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25)
+    assert t["name"] == "Living Room Thermostat" and t["location"] == "Living Room" and t["base_power"] == 1500 and t["status"] == "on" and t["room_temperature"] == 22 and t["target_temperature"] == 22
+
+def test_set_target_temperature():
+    t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25)
+    t["_class"]["set_target_temperature"](t, 24)
+    assert t["target_temperature"] == 24
+
+def test_get_target_temperature():
+    t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25)
+    target_temp = t["_class"]["get_target_temperature"](t)
+    assert target_temp == 25
+
+def test_thermostat_get_power_consumption_on():
+    t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25, ip="10.0.0.1")
+    power_consumption = t["_class"]["get_power_consumption"](t)
+    assert power_consumption == 1500 * abs(25 - 22)
+
+def test_thermostat_get_power_consumption_off():
+    t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"off", 22, 25)
+    power_consumption = t["_class"]["get_power_consumption"](t)
+    assert power_consumption == 0
+
+def test_thermostat_connect():
+    t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25)
+    t["_class"]["connect"](t, "10.0.0.1")
+    assert t["connected"] == True
+    assert t["ip"] == "10.0.0.1"
+
+def test_thermostat_disconnect():
+    t = sm.thermostat_new("Living Room Thermostat", "Living Room", 1500, "on", 22, 25, ip="10.0.0.1")
+    t["_class"]["disconnect"](t)
+    assert t["connected"] == False
+    # IP is captured altough disconnected
+    assert t["ip"] == "10.0.0.1"
+
+def test_thermostat_describe_device_is_connected():
+    t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25, ip="10.0.0.1")
+    description = t["_class"]["describe_device"](t)
+    assert description == "The Living Room Thermostat is located in the Living Room, is currently on, and is currently set to 25 degrees Celsius in an 22 degree room. It is currently connected to server 10.0.0.1."
+
+def test_thermostat_describe_device_not_connected():
+    t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"off", 22, 25)
+    description = t["_class"]["describe_device"](t)
+    assert description == "The Living Room Thermostat is located in the Living Room, is currently off, and is currently set to 25 degrees Celsius in an 22 degree room. It is currently disconnected."
+
+def test_thermostat_toggle_status_on():
+    t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"off", 22, 25)
+    t["_class"]["toggle_status"](t)
+    assert t["status"] == "on"
+
+def test_thermostat_toggle_status_off():
+    t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25)
+    t["_class"]["toggle_status"](t)
+    assert t["status"] == "off"
+
+
 # Run all tests
 def run_tests():
     print("======Test Suite Start======")
