@@ -72,5 +72,22 @@ Unit test to check, if the "is_connected()" method for an object of the class "c
 ### test_connectable_is_connected_connected
 Unit test to check, if the "is_connected()" method for an object of the class "connectable" returns the correct status when the object is connected.
 
+### test_light_create
+Unit test to check, if an object of the class "light" is created correctly.
+
+### test_light_get_power_consumption_on
+Unit test to check, if the "get_power_consumption()" method for an object of the class "light" returns the correct power consumption based on brightness, status and base_power.
+
+### test_light_get_power_consumption_off
+Unit test to check, if the "get_power_consumption()" method for an object of the class "light" returns 0 when the light is off.
+
+### test_light_describe_device
+Unit test to check, if the "describe_device()" method for an object of the class "light" returns the correct description string.
+
+### test_light_toggle_status_on
+Unit test to check, if the "toggle_status()" method for an object of the class "light" correctly changes the status from "off" to "on".
+
+### test_light_toggle_status_off
+Unit test to check, if the "toggle_status()" method for an object of the class "light" correctly changes the status from "on" to "off".
 
 ## Use of Generative AI
