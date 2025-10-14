@@ -3,6 +3,7 @@ SmartHouseManagement = {"_classname": "SmartHouseManagement",
                         "lights": [],
                         "cameras": [],
                         "thermostats": []}
+
 #SmartHouseManagement: Construction Function
 def new_shm(device):
     if device["_class"] == Light:
@@ -39,24 +40,27 @@ def shm_filter(search_type=None, search_room=None):
                 filtered.remove(device)
     return filtered
 
-# still buggy, I'll work on it till tuesday
+
 def get_all_connected_devices(ip=None):
     filtered = []
+
     for device in SmartHouseManagement["cameras"]:
         filtered.append(device)
     for device in SmartHouseManagement["thermostats"]:
         filtered.append(device)
-    if ip != None:
-        for device in filtered:
+    if ip is not None:
+        for device in filtered[:]:
             if device["ip"] != ip:
                 filtered.remove(device)
-    for device in filtered:
+    for device in filtered[:]:
         if device["status"] == "off" :
             filtered.remove(device)
-    for device in filtered:
-        if call(device, "is_connected") == False:
+    for device in filtered[:]:
+        if device["connected"] == False:
             filtered.remove(device)
-    return [[call(device, "describe_device"), call(device, "get_power_consumption")] for device in filtered]
+    return [
+        f"{call(device, 'describe_device')} The Powerconsumption is: {call(device, 'get_power_consumption')}." for device in filtered]
+    
     
         
 
@@ -125,10 +129,10 @@ Connectable = {
 }
 
 # Connectable: Construction Function
-def connectable_new():
+def connectable_new(ip):
     return {
         "connected":False,
-        "ip":"",
+        "ip":ip,
         "_class":Connectable
     }
 
@@ -295,70 +299,70 @@ Camera = {
 
 # Create Instances of Device objects
 # Subclass Light
-# print("\n------- Light -------")
-# bedroom_light = make(Light, "Bedtable Light", "Bedroom", 300, "on", 70)
-# print(call(bedroom_light, "describe_device"))
+print("\n------- Light -------")
+bedroom_light = make(Light, "Bedtable Light", "Bedroom", 300, "on", 70)
+print(call(bedroom_light, "describe_device"))
 
-# print(">Toggling status to off")
-# call(bedroom_light, "toggle_status")
-# print(call(bedroom_light, "describe_device"))
+print(">Toggling status to off")
+call(bedroom_light, "toggle_status")
+print(call(bedroom_light, "describe_device"))
 
-# print(">Toggling status to on")
-# call(bedroom_light, "toggle_status")
-# print(call(bedroom_light, "describe_device"))
+print(">Toggling status to on")
+call(bedroom_light, "toggle_status")
+print(call(bedroom_light, "describe_device"))
 
-# print(">Power Consumption")
-# print(call(bedroom_light, "get_power_consumption"))
+print(">Power Consumption")
+print(call(bedroom_light, "get_power_consumption"))
 
 
-# # Subclass Thermostat
-# print("\n------- Thermostat -------")
-# thermostat = make(Thermostat, "Towel Thermostat", "Bathroom", 1200, "on", 18, 24)
-# print(call(thermostat, "describe_device"))
+# Subclass Thermostat
+print("\n------- Thermostat -------")
+thermostat = make(Thermostat, "Towel Thermostat", "Bathroom", 1200, "on", 18, 24)
+print(call(thermostat, "describe_device"))
 
-# print(">Toggling status to off")
-# call(thermostat, "toggle_status")
-# print(call(thermostat, "describe_device"))
+print(">Toggling status to off")
+call(thermostat, "toggle_status")
+print(call(thermostat, "describe_device"))
 
-# print(">Toggling status to on")
-# call(thermostat, "toggle_status")
-# print(call(thermostat, "describe_device"))
+print(">Toggling status to on")
+call(thermostat, "toggle_status")
+print(call(thermostat, "describe_device"))
 
-# print(">Setting target temperature to 22")
-# call(thermostat, "set_target_temperature", 22)
-# print(call(thermostat, "describe_device"))
+print(">Setting target temperature to 22")
+call(thermostat, "set_target_temperature", 22)
+print(call(thermostat, "describe_device"))
 
-# print(">Connecting to IP 10.0.0.1")
-# call(thermostat, "connect", "10.0.0.1")
-# print(call(thermostat, "describe_device"))
+print(">Connecting to IP 10.0.0.1")
+call(thermostat, "connect", "10.0.0.1")
+print(call(thermostat, "describe_device"))
 
-# print(">Disconnecting")
-# call(thermostat, "disconnect")
-# print(call(thermostat, "describe_device"))
+print(">Disconnecting")
+call(thermostat, "disconnect")
+print(call(thermostat, "describe_device"))
 
-# print(">Power Consumption")
-# print(call(thermostat, "get_power_consumption"))
+print(">Power Consumption")
+print(call(thermostat, "get_power_consumption"))
 
-# # Subclass Camera
-# print("\n------- Camera -------")
-# living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8)
-# print(call(living_room_camera, "describe_device"))
+# Subclass Camera
+print("\n------- Camera -------")
+living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8)
+print(call(living_room_camera, "describe_device"))
 
-# print(">Toggling status to off")
-# call(living_room_camera, "toggle_status")
-# print(call(living_room_camera, "describe_device"))
+print(">Toggling status to off")
+call(living_room_camera, "toggle_status")
+print(call(living_room_camera, "describe_device"))
 
-# print(">Toggling status to on")
-# call(living_room_camera, "toggle_status")
-# print(call(living_room_camera, "describe_device"))
+print(">Toggling status to on")
+call(living_room_camera, "toggle_status")
+print(call(living_room_camera, "describe_device"))
 
-# print(">Connecting to IP 192.168.0.101")
-# call(living_room_camera, "connect", "192.168.0.101")
-# print(call(living_room_camera, "describe_device"))
+print(">Connecting to IP 192.168.0.101")
+call(living_room_camera, "connect", "192.168.0.101")
+print(call(living_room_camera, "describe_device"))
 
-# print(">Disconnecting")
-# call(living_room_camera, "disconnect")
-# print(call(living_room_camera, "describe_device"))
+print(">Disconnecting")
+call(living_room_camera, "disconnect")
+print(call(living_room_camera, "describe_device"))
 
 print(">Power Consumption")
 print(call(living_room_camera, "get_power_consumption"))
