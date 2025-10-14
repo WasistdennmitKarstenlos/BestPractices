@@ -42,6 +42,7 @@ We do:
 
 
 ## Test Cases
+### Parent Classes
 ### test_device_create
 Unit test to check, if an object of the class "device" is created correctly. 
 
@@ -72,6 +73,7 @@ Unit test to check, if the "is_connected()" method for an object of the class "c
 ### test_connectable_is_connected_connected
 Unit test to check, if the "is_connected()" method for an object of the class "connectable" returns the correct status when the object is connected.
 
+### Subclasses
 ### test_light_create
 Unit test to check, if an object of the class "light" is created correctly.
 
@@ -89,5 +91,38 @@ Unit test to check, if the "toggle_status()" method for an object of the class "
 
 ### test_light_toggle_status_off
 Unit test to check, if the "toggle_status()" method for an object of the class "light" correctly changes the status from "on" to "off".
+
+### test_thermostat_create
+Unit test to check if a Thermostat object is created correctly with all expected attributes: name, location, base_power, status, room_temperature, and target_temperature.
+
+### test_set_target_temperature
+Unit test to verify that the "set_target_temperature()" method correctly updates the target_temperature attribute of a Thermostat object.
+
+### test_get_target_temperature
+Unit test to verify that the "get_target_temperature()" method correctly returns the current target_temperature of a Thermostat object.
+
+### test_thermostat_get_power_consumption_on
+Unit test to check if the "get_power_consumption()" method calculates the correct power usage when the Thermostat is on. The power is based on base_power * |target_temperature - room_temperature|.
+
+### test_thermostat_get_power_consumption_off
+Unit test to check if the "get_power_consumption()" method returns 0 when the Thermostat is off.
+
+### test_thermostat_connect
+Unit test to verify that the "connect()" method correctly sets the connected status to True and updates the ip address of the Thermostat.
+
+### test_thermostat_disconnect
+Unit test to verify that the "disconnect()" method correctly sets the connected status to False without modifying the ip address.
+
+### test_thermostat_describe_device_is_connected
+Unit test to check if "describe_device()" returns the correct description for a Thermostat that is connected to a server.
+
+### test_thermostat_describe_device_not_connected
+Unit test to check if "describe_device()" returns the correct description for a Thermostat that is not connected to any server.
+
+### test_thermostat_toggle_status_on
+Unit test to verify that "toggle_status()" correctly changes the Thermostat’s status from off to on.
+
+### test_thermostat_toggle_status_off
+Unit test to verify that "toggle_status()" correctly changes the Thermostat’s status from on to off.
 
 ## Use of Generative AI
