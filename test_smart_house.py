@@ -99,6 +99,12 @@ def test_light_toggle_status_off():
     sm.call(l, "toggle_status")
     assert l["status"] == "off"
 
+# Positive Test
+def test_light_positive_set_brightness_valid():
+    l = sm.light_new("Test Light", "Kitchen", 50, "on", 75)
+    # Test valid brightness operation
+    l["brightness"] = 90
+    assert l["brightness"] == 90 and sm.call(l, "get_power_consumption") == round(50 * 90 / 100)
 
 
 # Thermostat Test Cases
@@ -160,6 +166,12 @@ def test_thermostat_toggle_status_off():
     sm.call(t, "toggle_status")
     assert t["status"] == "off"
 
+# Positive Test
+def test_thermostat_positive_temperature_adjustment():
+    t = sm.thermostat_new("Bedroom Thermostat", "Bedroom", 1000, "on", 18, 22)
+    sm.call(t, "set_target_temperature", 20)
+    power = sm.call(t, "get_power_consumption")
+    assert sm.call(t, "get_target_temperature") == 20 and power == 1000 * abs(20 - 18)
 
 
 # Camera Test Cases
@@ -220,6 +232,12 @@ def test_camera_toggle_status_off():
     sm.call(c, "toggle_status")
     assert c["status"] == "off"
 
+# Positive Test
+def test_camera_positive_connection_flow():
+    c = sm.camera_new("Security Cam", "Entrance", 8, "on", 6)
+    sm.call(c, "connect", "10.0.0.1")
+    description = sm.call(c, "describe_device")
+    assert c["connected"] == True and "10.0.0.1" in description and "medium resolution" in description
 
 
 # Run all tests
