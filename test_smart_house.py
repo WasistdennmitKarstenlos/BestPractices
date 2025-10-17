@@ -184,6 +184,7 @@ def test_camera_connect():
 
 def test_camera_disconnect():
     c = sm.camera_new("Kitchen Camera", "Kitchen", 500, "off", 8)
+    sm.call(c, "connect", "10.0.0.1")
     sm.call(c, "disconnect")
     assert c["connected"] == False and c["ip"] == "10.0.0.1"
 
