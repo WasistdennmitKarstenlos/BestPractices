@@ -106,6 +106,12 @@ def test_light_positive_set_brightness_valid():
     l["brightness"] = 90
     assert l["brightness"] == 90 and sm.call(l, "get_power_consumption") == round(50 * 90 / 100)
 
+# Boundary Test
+def test_light_boundary_brightness_zero():
+    l = sm.light_new("Zero Brightness Light", "Closet", 100, "on", 0)
+    power = sm.call(l, "get_power_consumption")
+    assert power == 0
+
 
 # Thermostat Test Cases
 # Unit tests
@@ -173,6 +179,11 @@ def test_thermostat_positive_temperature_adjustment():
     power = sm.call(t, "get_power_consumption")
     assert sm.call(t, "get_target_temperature") == 20 and power == 1000 * abs(20 - 18)
 
+# Boundary Test
+def test_thermostat_boundary_high_temperature_difference():
+    t = sm.thermostat_new("Extreme Thermostat", "Freezer", 2000, "on", -10, 30)
+    power = sm.call(t, "get_power_consumption")
+    assert power == 80000
 
 # Camera Test Cases
 # Unit tests
@@ -238,6 +249,13 @@ def test_camera_positive_connection_flow():
     sm.call(c, "connect", "10.0.0.1")
     description = sm.call(c, "describe_device")
     assert c["connected"] == True and "10.0.0.1" in description and "medium resolution" in description
+
+# Boundary Test
+def test_camera_boundary_resolution_five():
+    c = sm.camera_new("Cam 5", "Hallway", 10, "on", 5)
+    description = sm.call(c, "describe_device")
+    # Resolution_factor >= 5 should be medium
+    assert "medium resolution" in description
 
 
 # Run all tests
