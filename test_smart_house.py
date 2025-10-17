@@ -12,19 +12,19 @@ def test_device_create():
     
 def test_device_toggle_status_on():
     d = sm.device_new("Generic device","Living Room",100,"off")
-    d["_class"]["toggle_status"](d)
+    sm.call(d, "toggle_status")
     assert d["status"] == "on"
 
 def test_toggle_status_off():
     d = sm.device_new("Generic device","Living Room",100,"on")
-    d["_class"]["toggle_status"](d)
+    sm.call(d, "toggle_status")
     assert d["status"] == "off"
 
 def test_device_get_power_consumption_not_implemented():
     d = sm.device_new("Generic device","Living Room",100,"off")
 
     try:
-        power_consumption = d["_class"]["get_power_consumption"](d)
+        power_consumption = sm.call(d, "get_power_consumption")
     except NotImplementedError:
         pass
     else:
@@ -34,7 +34,7 @@ def test_device_describe_device_not_implemented():
     d = sm.device_new("Generic device","Living Room",100,"off")
 
     try:
-        describe_device = d["_class"]["get_power_consumption"](d)
+        describe_device = sm.call(d, "get_power_consumption")
     except NotImplementedError:
         pass
     else:
@@ -48,23 +48,23 @@ def test_connectable_create():
 
 def test_connectable_connect():
     c = sm.connectable_new()
-    c["_class"]["connect"](c, "10.10.10.3")
+    sm.call(c, "connect", "10.10.10.3")
     assert c["connected"] == True and c["ip"] == "10.10.10.3"
     
 def test_connectable_disconnect():
     c = sm.connectable_new()
-    c["_class"]["connect"](c, "10.10.10.3")
-    c["_class"]["disconnect"](c)
+    sm.call(c, "connect", "10.10.10.3")
+    sm.call(c, "disconnect")
     assert c["connected"] == False and c["ip"] == "10.10.10.3"
     
 def test_connectable_is_connected_disconnected():
     c = sm.connectable_new()    
-    assert c["_class"]["is_connected"](c) == False
+    assert sm.call(c, "is_connected") == False
     
 def test_connectable_is_connected_connected():
     c = sm.connectable_new()
-    c["_class"]["connect"](c, "10.10.10.3")
-    assert c["_class"]["is_connected"](c) == True
+    sm.call(c, "connect", "10.10.10.3")
+    assert sm.call(c, "is_connected") == True
 
 
 # Sub-Classes
@@ -75,28 +75,28 @@ def test_light_create():
     assert l["name"] == "Living Room Light" and l["location"] == "Living Room" and l["base_power"] == 60 and l["status"] == "off" and l["brightness"] == 800
 
 def test_light_get_power_consumption_on():
-    l = sm.light_new("Living Room Light","Living Room",60,"on", 800)
-    power_consumption = l["_class"]["get_power_consumption"](l)
+    l = sm.light_new("Living Room Light","Living Room",60,"on", 800)    
+    power_consumption = sm.call(l, "get_power_consumption")
     assert power_consumption == 60 * 800 / 100
 
 def test_light_get_power_consumption_off():
     l = sm.light_new("Living Room Light","Living Room",60,"off", 800)
-    power_consumption = l["_class"]["get_power_consumption"](l)
+    power_consumption = sm.call(l, "get_power_consumption")
     assert power_consumption == 0
 
 def test_light_describe_device():
     l = sm.light_new("Living Room Light","Living Room",60,"on", 800)
-    description = l["_class"]["describe_device"](l)
+    description = sm.call(l, "describe_device")
     assert description == "The Living Room Light is located in the Living Room, is currently on, and is currently set to 800% brightness."
 
 def test_light_toggle_status_on():
     l = sm.light_new("Living Room Light","Living Room",60,"off", 800)
-    l["_class"]["toggle_status"](l)
+    sm.call(l, "toggle_status")
     assert l["status"] == "on"
 
 def test_light_toggle_status_off():
     l = sm.light_new("Living Room Light","Living Room",60,"on", 800)
-    l["_class"]["toggle_status"](l)
+    sm.call(l, "toggle_status")
     assert l["status"] == "off"
 
 
@@ -105,60 +105,60 @@ def test_light_toggle_status_off():
 # Unit tests
 def test_thermostat_create():
     t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25)
-    assert t["name"] == "Living Room Thermostat" and t["location"] == "Living Room" and t["base_power"] == 1500 and t["status"] == "on" and t["room_temperature"] == 22 and t["target_temperature"] == 22
+    assert t["name"] == "Living Room Thermostat" and t["location"] == "Living Room" and t["base_power"] == 1500 and t["status"] == "on" and t["room_temperature"] == 22 and t["target_temperature"] == 25
 
 def test_set_target_temperature():
     t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25)
-    t["_class"]["set_target_temperature"](t, 24)
+    sm.call(t, "set_target_temperature", 24)
     assert t["target_temperature"] == 24
 
 def test_get_target_temperature():
     t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25)
-    target_temp = t["_class"]["get_target_temperature"](t)
+    target_temp = sm.call(t, "get_target_temperature")
     assert target_temp == 25
 
 def test_thermostat_get_power_consumption_on():
     t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25, ip="10.0.0.1")
-    power_consumption = t["_class"]["get_power_consumption"](t)
+    power_consumption = sm.call(t, "get_power_consumption")
     assert power_consumption == 1500 * abs(25 - 22)
 
 def test_thermostat_get_power_consumption_off():
     t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"off", 22, 25)
-    power_consumption = t["_class"]["get_power_consumption"](t)
+    power_consumption = sm.call(t, "get_power_consumption")
     assert power_consumption == 0
 
 # checks if inheritance from connectable works
 def test_thermostat_connect():
     t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25)
-    t["_class"]["connect"](t, "10.0.0.1")
+    sm.call(t, "connect", "10.0.0.1")
     assert t["connected"] == True
     assert t["ip"] == "10.0.0.1"
 
 def test_thermostat_disconnect():
     t = sm.thermostat_new("Living Room Thermostat", "Living Room", 1500, "on", 22, 25, ip="10.0.0.1")
-    t["_class"]["disconnect"](t)
+    sm.call(t, "disconnect")
     assert t["connected"] == False
     # IP is captured altough disconnected
     assert t["ip"] == "10.0.0.1"
 
 def test_thermostat_describe_device_is_connected():
     t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25, ip="10.0.0.1")
-    description = t["_class"]["describe_device"](t)
+    description = sm.call(t, "describe_device")
     assert description == "The Living Room Thermostat is located in the Living Room, is currently on, and is currently set to 25 degrees Celsius in an 22 degree room. It is currently connected to server 10.0.0.1."
 
 def test_thermostat_describe_device_not_connected():
     t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"off", 22, 25)
-    description = t["_class"]["describe_device"](t)
+    description = sm.call(t, "describe_device")
     assert description == "The Living Room Thermostat is located in the Living Room, is currently off, and is currently set to 25 degrees Celsius in an 22 degree room. It is currently disconnected."
 
 def test_thermostat_toggle_status_on():
     t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"off", 22, 25)
-    t["_class"]["toggle_status"](t)
+    sm.call(t, "toggle_status")
     assert t["status"] == "on"
 
 def test_thermostat_toggle_status_off():
     t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25)
-    t["_class"]["toggle_status"](t)
+    sm.call(t, "toggle_status")
     assert t["status"] == "off"
 
 
@@ -171,22 +171,22 @@ def test_camera_create():
 
 def test_camera_get_power_consumption_on():
     c = sm.camera_new("Front Door Camera","Front Door",5,"on", 7, "10.0.0.1")
-    assert c["_class"]["get_power_consumption"](c) == 35
+    assert sm.call(c, "get_power_consumption") == 35
 
 def test_camera_get_power_consumption_off():
     c = sm.camera_new("Front Door Camera","Front Door",5,"off", 7, "10.0.0.1")
-    assert c["_class"]["get_power_consumption"](c) == 0
+    assert sm.call(c, "get_power_consumption") == 0
 
 # checks if inheritance from connectable works
 def test_camera_connect():
     c = sm.camera_new("Kitchen Camera", "Kitchen", 500, "on", 8)
-    c["_class"]["connect"](c, "10.0.0.1")
+    sm.call(c, "connect", "10.0.0.1")
     assert c["connected"] == True
     assert c["ip"] == "10.0.0.1"
 
 def test_camera_disconnect():
     c = sm.camera_new("Kitchen Camera", "Kitchen", 500, "off", 8, ip="10.0.0.1")
-    c["_class"]["disconnect"](c)
+    sm.call(c, "disconnect")
     assert c["connected"] == False
     # IP is captured altough disconnected
     assert c["ip"] == "10.0.0.1"
@@ -194,33 +194,33 @@ def test_camera_disconnect():
 # low resolution and disconnected
 def test_camera_describe_device_low_res_disconnected():
     c = sm.camera_new("Front Door Cam", "Entrance", 100, "on", 3)
-    description = c["_class"]["describe_device"](c)
+    description = sm.call(c, "describe_device")
     expected = "The Front Door Cam is located in the Entrance, is currently on, and is a low resolution sensor. It is currently disconnected."
     assert description == expected
 
 # medium resolution and connected
 def test_camera_describe_device_medium_res_connected():
     c = sm.camera_new("Garage Cam", "Garage", 100, "on", 7, ip="10.0.0.2")
-    c["_class"]["connect"](c, "10.0.0.2")
-    description = c["_class"]["describe_device"](c)
+    sm.call(c, "connect", "10.0.0.2")
+    description = sm.call(c, "describe_device")
     expected = "The Garage Cam is located in the Garage, is currently on, and is a medium resolution sensor. It is currently connected to server 10.0.0.2."
     assert description == expected
 
 # high resolution but off
 def test_camera_describe_device_high_res_off():
     c = sm.camera_new("Backyard Cam", "Backyard", 100, "off", 12)
-    description = c["_class"]["describe_device"](c)
+    description =  sm.call(c, "describe_device")
     expected = "The Backyard Cam is located in the Backyard, is currently off, and is a high resolution sensor. It is currently disconnected."
     assert description == expected
 
 def test_camera_toggle_status_on():
     c = sm.camera_new("Front Door Camera","Front Door",5,"off", "1080p", "10.0.0.3")
-    c["_class"]["toggle_status"](c)
+    sm.call(c, "toggle_status")
     assert c["status"] == "on"
 
 def test_camera_toggle_status_off():
     c = sm.camera_new("Front Door Camera","Front Door",5,"on", "1080p", "10.0.0.3")
-    c["_class"]["toggle_status"](c)
+    sm.call(c, "toggle_status")
     assert c["status"] == "off"
 
 
