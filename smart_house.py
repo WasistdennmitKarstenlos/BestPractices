@@ -166,7 +166,7 @@ def find(cls, method_name):
 
 # Light: Method definitions
 def light_get_power_consumption(thing):
-    return round(thing['base_power'] * thing['brightness'] / 100)
+    return 0 if thing["status"] == "off" else round(thing['base_power'] * thing['brightness'] / 100)
 
 
 def light_describe_device(thing):
