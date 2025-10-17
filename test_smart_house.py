@@ -245,7 +245,13 @@ def run_tests():
             result = ERROR
             test_results[ERROR] += 1
         dur = time.perf_counter() - start     
-        print(f"{test.__name__}: {result} in {dur:.4f}s")   
-    print(f"======={test_results[PASS]} passed, {test_results[FAIL]} failed, {test_results[ERROR]} error=======")
+        
+        if result == PASS:
+            print(f"{test.__name__}: \033[32m{result}\033[0m in {dur:.4f}s")
+        elif result == FAIL:
+            print(f"{test.__name__}: \033[33m{result}\033[0m in {dur:.4f}s")
+        else:  # ERROR
+            print(f"{test.__name__}: \033[31m{result}\033[0m in {dur:.4f}s")
+    print(f"======= \033[32m{test_results[PASS]} passed\033[0m, \033[33m{test_results[FAIL]} failed\033[0m, \033[31m{test_results[ERROR]} error\033[0m =======")
 
 run_tests()
