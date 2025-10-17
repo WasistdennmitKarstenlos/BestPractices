@@ -118,7 +118,7 @@ def test_get_target_temperature():
     assert target_temp == 25
 
 def test_thermostat_get_power_consumption_on():
-    t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25, ip="10.0.0.1")
+    t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25)
     power_consumption = sm.call(t, "get_power_consumption")
     assert power_consumption == 1500 * abs(25 - 22)
 
@@ -131,18 +131,17 @@ def test_thermostat_get_power_consumption_off():
 def test_thermostat_connect():
     t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25)
     sm.call(t, "connect", "10.0.0.1")
-    assert t["connected"] == True
-    assert t["ip"] == "10.0.0.1"
+    assert t["connected"] == True and t["ip"] == "10.0.0.1"
 
 def test_thermostat_disconnect():
-    t = sm.thermostat_new("Living Room Thermostat", "Living Room", 1500, "on", 22, 25, ip="10.0.0.1")
+    t = sm.thermostat_new("Living Room Thermostat", "Living Room", 1500, "on", 22, 25)
+    sm.call(t, "connect", "10.0.0.1")
     sm.call(t, "disconnect")
-    assert t["connected"] == False
-    # IP is captured altough disconnected
-    assert t["ip"] == "10.0.0.1"
+    assert t["connected"] == False and t["ip"] == "10.0.0.1"
 
 def test_thermostat_describe_device_is_connected():
-    t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25, ip="10.0.0.1")
+    t = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25)
+    sm.call(t, "connect", "10.0.0.1")
     description = sm.call(t, "describe_device")
     assert description == "The Living Room Thermostat is located in the Living Room, is currently on, and is currently set to 25 degrees Celsius in an 22 degree room. It is currently connected to server 10.0.0.1."
 

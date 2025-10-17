@@ -190,7 +190,7 @@ def thermostat_describe_device(obj):
 
 
 # Thermostat: Construction definition
-def thermostat_new(name, location, base_power, status, room_temperature, target_temperature, ip=None):
+def thermostat_new(name, location, base_power, status, room_temperature, target_temperature):
     thermostat = {
         "name": name,
         "location": location,
@@ -200,7 +200,7 @@ def thermostat_new(name, location, base_power, status, room_temperature, target_
         "target_temperature": target_temperature,
         "_class": Thermostat,
         "connected": False,
-        "ip": ip
+        "ip": ""
     }
     new_shm(thermostat)
     return thermostat
