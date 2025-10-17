@@ -242,7 +242,7 @@ def camera_describe_device(obj):
 
 
 # Camera: Construction definition
-def camera_new(name, location, base_power, status, resolution_factor, ip=None):
+def camera_new(name, location, base_power, status, resolution_factor):
     camera = {
         "name": name,
         "location": location,
@@ -251,7 +251,7 @@ def camera_new(name, location, base_power, status, resolution_factor, ip=None):
         "resolution_factor": resolution_factor,
         "_class": Camera,
         "connected": False,
-        "ip": ip
+        "ip": ""
     }
     new_shm(camera)
     return camera

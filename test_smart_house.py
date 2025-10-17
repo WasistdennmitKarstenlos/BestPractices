@@ -165,30 +165,27 @@ def test_thermostat_toggle_status_off():
 # Camera Test Cases
 # Unit tests
 def test_camera_create():
-    c = sm.camera_new("Front Door Camera","Front Door",5,"on", 7, "10.0.0.1")
-    assert c["name"] == "Front Door Camera" and c["location"] == "Front Door" and c["base_power"] == 5 and c["status"] == "on" and c["resolution"] == "1080p" and c["ip"] == "10.0.0.1"
+    c = sm.camera_new("Front Door Camera","Front Door",5,"on", "medium")
+    assert c["name"] == "Front Door Camera" and c["location"] == "Front Door" and c["base_power"] == 5 and c["status"] == "on" and c["resolution_factor"] == "medium" and c["ip"] == ""
 
 def test_camera_get_power_consumption_on():
-    c = sm.camera_new("Front Door Camera","Front Door",5,"on", 7, "10.0.0.1")
+    c = sm.camera_new("Front Door Camera","Front Door",5,"on", 7)
     assert sm.call(c, "get_power_consumption") == 35
 
 def test_camera_get_power_consumption_off():
-    c = sm.camera_new("Front Door Camera","Front Door",5,"off", 7, "10.0.0.1")
+    c = sm.camera_new("Front Door Camera","Front Door",5,"off", 7)
     assert sm.call(c, "get_power_consumption") == 0
 
 # checks if inheritance from connectable works
 def test_camera_connect():
     c = sm.camera_new("Kitchen Camera", "Kitchen", 500, "on", 8)
     sm.call(c, "connect", "10.0.0.1")
-    assert c["connected"] == True
-    assert c["ip"] == "10.0.0.1"
+    assert c["connected"] == True and c["ip"] == "10.0.0.1"
 
 def test_camera_disconnect():
-    c = sm.camera_new("Kitchen Camera", "Kitchen", 500, "off", 8, ip="10.0.0.1")
+    c = sm.camera_new("Kitchen Camera", "Kitchen", 500, "off", 8)
     sm.call(c, "disconnect")
-    assert c["connected"] == False
-    # IP is captured altough disconnected
-    assert c["ip"] == "10.0.0.1"
+    assert c["connected"] == False and c["ip"] == "10.0.0.1"
 
 # low resolution and disconnected
 def test_camera_describe_device_low_res_disconnected():
@@ -199,7 +196,7 @@ def test_camera_describe_device_low_res_disconnected():
 
 # medium resolution and connected
 def test_camera_describe_device_medium_res_connected():
-    c = sm.camera_new("Garage Cam", "Garage", 100, "on", 7, ip="10.0.0.2")
+    c = sm.camera_new("Garage Cam", "Garage", 100, "on", 7)
     sm.call(c, "connect", "10.0.0.2")
     description = sm.call(c, "describe_device")
     expected = "The Garage Cam is located in the Garage, is currently on, and is a medium resolution sensor. It is currently connected to server 10.0.0.2."
@@ -213,12 +210,12 @@ def test_camera_describe_device_high_res_off():
     assert description == expected
 
 def test_camera_toggle_status_on():
-    c = sm.camera_new("Front Door Camera","Front Door",5,"off", "1080p", "10.0.0.3")
+    c = sm.camera_new("Front Door Camera","Front Door",5,"off", "1080p")
     sm.call(c, "toggle_status")
     assert c["status"] == "on"
 
 def test_camera_toggle_status_off():
-    c = sm.camera_new("Front Door Camera","Front Door",5,"on", "1080p", "10.0.0.3")
+    c = sm.camera_new("Front Door Camera","Front Door",5,"on", "1080p")
     sm.call(c, "toggle_status")
     assert c["status"] == "off"
 
