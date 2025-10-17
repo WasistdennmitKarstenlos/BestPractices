@@ -129,10 +129,10 @@ Connectable = {
 }
 
 # Connectable: Construction Function
-def connectable_new(ip):
+def connectable_new():
     return {
         "connected":False,
-        "ip":ip,
+        "ip":"",
         "_class":Connectable
     }
 
@@ -297,111 +297,117 @@ Camera = {
 
 
 
-# Create Instances of Device objects
-# Subclass Light
-print("\n------- Light -------")
-bedroom_light = make(Light, "Bedtable Light", "Bedroom", 300, "on", 70)
-print(call(bedroom_light, "describe_device"))
-
-print(">Toggling status to off")
-call(bedroom_light, "toggle_status")
-print(call(bedroom_light, "describe_device"))
-
-print(">Toggling status to on")
-call(bedroom_light, "toggle_status")
-print(call(bedroom_light, "describe_device"))
-
-print(">Power Consumption")
-print(call(bedroom_light, "get_power_consumption"))
+c = connectable_new()
 
 
-# Subclass Thermostat
-print("\n------- Thermostat -------")
-thermostat = make(Thermostat, "Towel Thermostat", "Bathroom", 1200, "on", 18, 24)
-print(call(thermostat, "describe_device"))
 
-print(">Toggling status to off")
-call(thermostat, "toggle_status")
-print(call(thermostat, "describe_device"))
 
-print(">Toggling status to on")
-call(thermostat, "toggle_status")
-print(call(thermostat, "describe_device"))
 
-print(">Setting target temperature to 22")
-call(thermostat, "set_target_temperature", 22)
-print(call(thermostat, "describe_device"))
+# # Create Instances of Device objects
+# # Subclass Light
+# print("\n------- Light -------")
+# bedroom_light = make(Light, "Bedtable Light", "Bedroom", 300, "on", 70)
+# print(call(bedroom_light, "describe_device"))
 
-print(">Connecting to IP 10.0.0.1")
-call(thermostat, "connect", "10.0.0.1")
-print(call(thermostat, "describe_device"))
+# print(">Toggling status to off")
+# call(bedroom_light, "toggle_status")
+# print(call(bedroom_light, "describe_device"))
 
-print(">Disconnecting")
-call(thermostat, "disconnect")
-print(call(thermostat, "describe_device"))
+# print(">Toggling status to on")
+# call(bedroom_light, "toggle_status")
+# print(call(bedroom_light, "describe_device"))
 
-print(">Power Consumption")
-print(call(thermostat, "get_power_consumption"))
+# print(">Power Consumption")
+# print(call(bedroom_light, "get_power_consumption"))
 
-# Subclass Camera
-print("\n------- Camera -------")
-living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8)
-print(call(living_room_camera, "describe_device"))
 
-print(">Toggling status to off")
-call(living_room_camera, "toggle_status")
-print(call(living_room_camera, "describe_device"))
+# # Subclass Thermostat
+# print("\n------- Thermostat -------")
+# thermostat = make(Thermostat, "Towel Thermostat", "Bathroom", 1200, "on", 18, 24)
+# print(call(thermostat, "describe_device"))
 
-print(">Toggling status to on")
-call(living_room_camera, "toggle_status")
-print(call(living_room_camera, "describe_device"))
+# print(">Toggling status to off")
+# call(thermostat, "toggle_status")
+# print(call(thermostat, "describe_device"))
 
-print(">Connecting to IP 192.168.0.101")
-call(living_room_camera, "connect", "192.168.0.101")
-print(call(living_room_camera, "describe_device"))
+# print(">Toggling status to on")
+# call(thermostat, "toggle_status")
+# print(call(thermostat, "describe_device"))
 
-print(">Disconnecting")
-call(living_room_camera, "disconnect")
-print(call(living_room_camera, "describe_device"))
+# print(">Setting target temperature to 22")
+# call(thermostat, "set_target_temperature", 22)
+# print(call(thermostat, "describe_device"))
 
-print(">Power Consumption")
-print(call(living_room_camera, "get_power_consumption"))
+# print(">Connecting to IP 10.0.0.1")
+# call(thermostat, "connect", "10.0.0.1")
+# print(call(thermostat, "describe_device"))
 
-# calculate_total_power_consumption
-print(">Total Power Consumption")
-light1 = make(Light, "Bed Light", "Bathroom", 100, "on", 80)
-light2 = make(Light, "Desk Light", "Office", 120, "on", 60)
-light3 = make(Light, "Bathroom Light", "Bathroom", 80, "off", 90)
+# print(">Disconnecting")
+# call(thermostat, "disconnect")
+# print(call(thermostat, "describe_device"))
 
-total = calculate_total_power_consumption(search_type=Light)
-print("Total power consumption:", total, "\n")
+# print(">Power Consumption")
+# print(call(thermostat, "get_power_consumption"))
 
-total1 = calculate_total_power_consumption(search_room="Bathroom")
-print("Total power consumption in Bathroom:", total1, "\n")
+# # Subclass Camera
+# print("\n------- Camera -------")
+# living_room_camera = make(Camera, "New RGB Camera", "Living Room", 500, "on", 8)
+# print(call(living_room_camera, "describe_device"))
 
-#get_all_device_description
-print(">Description of all devices")
+# print(">Toggling status to off")
+# call(living_room_camera, "toggle_status")
+# print(call(living_room_camera, "describe_device"))
 
-description1 = get_all_device_description()
-print("Description of all devices:", description1, "\n")
+# print(">Toggling status to on")
+# call(living_room_camera, "toggle_status")
+# print(call(living_room_camera, "describe_device"))
 
-description2 = get_all_device_description(search_room="Bathroom")
-print("Description of all devices in Bathroom:", description2, "\n")
+# print(">Connecting to IP 192.168.0.101")
+# call(living_room_camera, "connect", "192.168.0.101")
+# print(call(living_room_camera, "describe_device"))
 
-description3 = get_all_device_description(search_type=Light, search_room="Bathroom")
-print("Description of all lights in Bathroom:", description3, "\n")
+# print(">Disconnecting")
+# call(living_room_camera, "disconnect")
+# print(call(living_room_camera, "describe_device"))
 
-# get_all_connected_devices
-print(">All connected devices")
-connected1 = get_all_connected_devices()
-print("This are all connected devices:", connected1, "\n")
+# print(">Power Consumption")
+# print(call(living_room_camera, "get_power_consumption"))
 
-connected2 = get_all_connected_devices("10.0.0.1")
-print("This are all connected devices with the following ip adress: 10.0.0.1", connected2, "\n")
+# # calculate_total_power_consumption
+# print(">Total Power Consumption")
+# light1 = make(Light, "Bed Light", "Bathroom", 100, "on", 80)
+# light2 = make(Light, "Desk Light", "Office", 120, "on", 60)
+# light3 = make(Light, "Bathroom Light", "Bathroom", 80, "off", 90)
 
-print(">Connecting Camera")
-call(living_room_camera, "connect", "10.0.0.1")
-connected1 = get_all_connected_devices()
-connected2 = get_all_connected_devices("10.0.0.1")
-print("This are all connected devices:", connected1, "\n")
-print("This are all connected devices with the following ip adress: 10.0.0.1", connected2, "\n")
+# total = calculate_total_power_consumption(search_type=Light)
+# print("Total power consumption:", total, "\n")
+
+# total1 = calculate_total_power_consumption(search_room="Bathroom")
+# print("Total power consumption in Bathroom:", total1, "\n")
+
+# #get_all_device_description
+# print(">Description of all devices")
+
+# description1 = get_all_device_description()
+# print("Description of all devices:", description1, "\n")
+
+# description2 = get_all_device_description(search_room="Bathroom")
+# print("Description of all devices in Bathroom:", description2, "\n")
+
+# description3 = get_all_device_description(search_type=Light, search_room="Bathroom")
+# print("Description of all lights in Bathroom:", description3, "\n")
+
+# # get_all_connected_devices
+# print(">All connected devices")
+# connected1 = get_all_connected_devices()
+# print("This are all connected devices:", connected1, "\n")
+
+# connected2 = get_all_connected_devices("10.0.0.1")
+# print("This are all connected devices with the following ip adress: 10.0.0.1", connected2, "\n")
+
+# print(">Connecting Camera")
+# call(living_room_camera, "connect", "10.0.0.1")
+# connected1 = get_all_connected_devices()
+# connected2 = get_all_connected_devices("10.0.0.1")
+# print("This are all connected devices:", connected1, "\n")
+# print("This are all connected devices with the following ip adress: 10.0.0.1", connected2, "\n")
