@@ -60,8 +60,6 @@ def get_all_connected_devices(ip=None):
             filtered.remove(device)
     return [
         f"{call(device, 'describe_device')} The Powerconsumption is: {call(device, 'get_power_consumption')}." for device in filtered]
-    
-    
         
 
 #takes the filtered devices from "def shm_filter" and returns the total power consumption
@@ -135,33 +133,6 @@ def connectable_new():
         "ip":"",
         "_class":Connectable
     }
-
-
-
-# Call a method on an object
-def call(obj, method_name, *args):
-    method = find(obj["_class"], method_name)
-    return method(obj, *args)
-
-# Find a method in the class hierarchy
-# Multiple inheritance, recursively
-def find(cls, method_name):
-    # Search directly in class
-    if method_name in cls:
-        return cls[method_name]
-    # Multiple Parents
-    if "_parents" in cls:
-        for parent in cls["_parents"]:
-            try:
-                return find(parent, method_name)
-            except NotImplementedError:
-                pass
-    # Just one parent
-    if "_parent" in cls and cls["_parent"] is not None:
-        return find(cls["_parent"], method_name)
-    # Nothing found
-    raise NotImplementedError(f"Method {method_name} is not implemented")
-
 
 
 # Light: Method definitions
@@ -297,7 +268,31 @@ Camera = {
 
 
 
-c = connectable_new()
+# Call a method on an object
+def call(obj, method_name, *args):
+    method = find(obj["_class"], method_name)
+    return method(obj, *args)
+
+# Find a method in the class hierarchy
+# Multiple inheritance, recursively
+def find(cls, method_name):
+    # Search directly in class
+    if method_name in cls:
+        return cls[method_name]
+    # Multiple Parents
+    if "_parents" in cls:
+        for parent in cls["_parents"]:
+            try:
+                return find(parent, method_name)
+            except NotImplementedError:
+                pass
+    # Just one parent
+    if "_parent" in cls and cls["_parent"] is not None:
+        return find(cls["_parent"], method_name)
+    # Nothing found
+    raise NotImplementedError(f"Method {method_name} is not implemented")
+
+
 
 
 
