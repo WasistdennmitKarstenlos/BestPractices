@@ -221,7 +221,7 @@ Thermostat = {
 
 # Camera: Method definitions
 def camera_get_power_consumption(obj):
-    return obj["base_power"] * obj["resolution_factor"]
+    return 0 if obj["status"] == "off" else obj["base_power"] * obj["resolution_factor"]
 
 def camera_describe_device(obj):
     base_description = f"The {obj['name']} is located in the {obj['location']}, is currently {obj['status']}, and is a "
