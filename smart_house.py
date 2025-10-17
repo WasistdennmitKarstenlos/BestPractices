@@ -177,7 +177,7 @@ def get_target_temperature(obj):
 
 def thermostat_get_power_consumption(obj):
     # Exercise sheet -> consumption = base_power * |target_temperature - room_temperature|
-    return obj["base_power"] * abs(obj["target_temperature"] - obj["room_temperature"])
+    return 0 if obj["status"] == "off" else obj["base_power"] * abs(obj["target_temperature"] - obj["room_temperature"])
 
 def thermostat_describe_device(obj):
     base_description = f"The {obj['name']} is located in the {obj['location']}, is currently {obj['status']}, and is currently set to {obj['target_temperature']} degrees Celsius in an {obj['room_temperature']} degree room. "
@@ -293,6 +293,11 @@ def find(cls, method_name):
     raise NotImplementedError(f"Method {method_name} is not implemented")
 
 
+
+
+
+l = light_new("Living Room Light","Living Room",60,"off", 800)
+call(l, "toggle_status")
 
 
 
