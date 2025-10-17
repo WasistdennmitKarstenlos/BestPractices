@@ -112,6 +112,18 @@ def test_light_boundary_brightness_zero():
     power = sm.call(l, "get_power_consumption")
     assert power == 0
 
+# Error Test
+def test_light_error_missing_attribute():
+    l = sm.light_new("Incomplete Light", "Storage", 50, "on", 60)
+    # Delete required attributte
+    del l["brightness"]
+    try:
+        sm.call(l, "get_power_consumption")
+        # When trying to access missing key in dictionary -> KeyError
+        assert False, "Should have raised KeyError"
+    except KeyError:
+        pass
+
 
 # Thermostat Test Cases
 # Unit tests
@@ -185,6 +197,18 @@ def test_thermostat_boundary_high_temperature_difference():
     power = sm.call(t, "get_power_consumption")
     assert power == 80000
 
+# Error Test
+def test_thermostat_error_missing_temperature_attribute():
+    t = sm.thermostat_new("Error Thermostat", "Utility", 1100, "on", 19, 22)
+    del t["target_temperature"]
+    try:
+        sm.call(t, "get_power_consumption")
+        # KeyError than, when trying to access missing key in dictionary
+        assert False, "Should have raised KeyError"
+    except KeyError:
+        pass
+
+
 # Camera Test Cases
 # Unit tests
 def test_camera_create():
@@ -256,6 +280,16 @@ def test_camera_boundary_resolution_five():
     description = sm.call(c, "describe_device")
     # Resolution_factor >= 5 should be medium
     assert "medium resolution" in description
+
+# Error Test
+def test_camera_error_invalid_method():
+    c = sm.camera_new("Method Error Cam", "Porch", 5, "on", 4)
+    try:
+        sm.call(c, "set_brightness", 100)
+        # NotImplementedError from find()
+        assert False, "Should have raised NotImplementedError"
+    except NotImplementedError:
+        pass
 
 
 # Run all tests
