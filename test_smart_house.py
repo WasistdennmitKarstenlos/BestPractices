@@ -272,6 +272,63 @@ def test_shm_calculate_total_power_consumption_cameras():
     expected = sm.call(mysmarthome, "calculate_total_power_consumption", search_type=sm.Camera, search_room=None)
     assert expected == 50
     
+def test_shm_get_all_device_description_filter_type_light():
+    setup()
+    mysmarthome = sm.shm_new("My Smart Home")
+
+    expected = sm.call(mysmarthome, "get_all_device_description", search_type=sm.Light, search_room=None)
+    assert expected == ['The Living Room Light is located in the Living Room, is currently on, and is currently set to 800% brightness.', 'The Bedroom Light is located in the Bedroom, is currently on, and is currently set to 800% brightness.']
+
+
+def test_shm_get_all_device_description_filter_type_camera():
+    setup()
+    mysmarthome = sm.shm_new("My Smart Home")
+
+    expected = sm.call(mysmarthome, "get_all_device_description", search_type=sm.Camera, search_room=None)
+    assert expected == ['The Front Door Camera is located in the Front Door, is currently on, and is a medium resolution sensor. It is currently connected to server 10.0.0.1.', 'The Back Door Camera is located in the Back Door, is currently on, and is a medium resolution sensor. It is currently connected to server 10.0.0.2.']
+
+def test_shm_get_all_device_description_filter_type_thermostat():
+    setup()
+    mysmarthome = sm.shm_new("My Smart Home")
+
+    expected = sm.call(mysmarthome, "get_all_device_description", search_type=sm.Thermostat, search_room=None)
+    assert expected == ['The Living Room Thermostat is located in the Living Room, is currently on, and is currently set to 25 degrees Celsius in an 22 degree room. It is currently connected to server 10.0.0.1.', 'The Dining Room Thermostat is located in the Dining Room, is currently on, and is currently set to 25 degrees Celsius in an 22 degree room. It is currently disconnected.']
+
+
+def test_shm_get_all_device_description_filter_room_dining():
+    setup()
+    mysmarthome = sm.shm_new("My Smart Home")
+
+    expected = sm.call(mysmarthome, "get_all_device_description", search_type=None, search_room="Dining Room")
+    assert expected == ['The Dining Room Thermostat is located in the Dining Room, is currently on, and is currently set to 25 degrees Celsius in an 22 degree room. It is currently disconnected.']
+
+def test_shm_get_all_device_description_filter_room_living():
+    setup()
+    mysmarthome = sm.shm_new("My Smart Home")
+
+    expected = sm.call(mysmarthome, "get_all_device_description", search_type=None, search_room="Living Room")
+    assert expected == ['The Living Room Light is located in the Living Room, is currently on, and is currently set to 800% brightness.', 'The Living Room Thermostat is located in the Living Room, is currently on, and is currently set to 25 degrees Celsius in an 22 degree room. It is currently connected to server 10.0.0.1.']
+
+def test_shm_get_all_device_description_filter_room_bed():
+    setup()
+    mysmarthome = sm.shm_new("My Smart Home")
+
+    expected = sm.call(mysmarthome, "get_all_device_description", search_type=None, search_room="Bedroom")
+    assert expected == ['The Bedroom Light is located in the Bedroom, is currently on, and is currently set to 800% brightness.']
+
+def test_shm_get_all_device_description_filter_room_and_type():
+    setup()
+    mysmarthome = sm.shm_new("My Smart Home")
+
+    expected = sm.call(mysmarthome, "get_all_device_description", search_type=sm.Light, search_room="Living Room")
+    assert expected == ['The Living Room Light is located in the Living Room, is currently on, and is currently set to 800% brightness.']
+
+def test_shm_get_all_device_description_filter_room_not_exist():
+    setup()
+    mysmarthome = sm.shm_new("My Smart Home")
+
+    expected = sm.call(mysmarthome, "get_all_device_description", search_type=None, search_room="Attic")
+    assert expected == []
 
 # Run all tests
 def run_tests():
