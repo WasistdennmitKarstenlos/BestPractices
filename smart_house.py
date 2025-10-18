@@ -286,9 +286,9 @@ Camera = {
 
 
 # Call a method on an object
-def call(obj, method_name, *args):
+def call(obj, method_name, *args, **kwargs):
     method = find(obj["_class"], method_name)
-    return method(obj, *args)
+    return method(obj, *args, **kwargs)
 
 # Find a method in the class hierarchy
 # Multiple inheritance, recursively
