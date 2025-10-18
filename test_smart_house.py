@@ -329,6 +329,23 @@ def test_shm_get_all_device_description_filter_room_not_exist():
 
     expected = sm.call(mysmarthome, "get_all_device_description", search_type=None, search_room="Attic")
     assert expected == []
+    
+def test_shm_get_all_connected_devices():
+    setup()
+    mysmarthome = sm.shm_new("My Smart Home")
+
+    expected = sm.call(mysmarthome, "get_all_connected_devices", ip=None)
+    assert expected == ['The Front Door Camera is located in the Front Door, is currently on, and is a medium resolution sensor. It is currently connected to server 10.0.0.1. The Powerconsumption is: 25.', 'The Back Door Camera is located in the Back Door, is currently on, and is a medium resolution sensor. It is currently connected to server 10.0.0.2. The Powerconsumption is: 25.', 'The Living Room Thermostat is located in the Living Room, is currently on, and is currently set to 25 degrees Celsius in an 22 degree room. It is currently connected to server 10.0.0.1. The Powerconsumption is: 4500.']
+    
+def test_shm_get_all_connected_devices_filter_by_ip():
+    setup()
+    mysmarthome = sm.shm_new("My Smart Home")
+
+    expected = sm.call(mysmarthome, "get_all_connected_devices", ip='10.0.0.1')
+    assert expected == ['The Front Door Camera is located in the Front Door, is currently on, and is a medium resolution sensor. It is currently connected to server 10.0.0.1. The Powerconsumption is: 25.', 'The Living Room Thermostat is located in the Living Room, is currently on, and is currently set to 25 degrees Celsius in an 22 degree room. It is currently connected to server 10.0.0.1. The Powerconsumption is: 4500.']
+    
+
+
 
 # Run all tests
 def run_tests():
