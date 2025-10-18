@@ -101,6 +101,10 @@ Unit test to check, if the "toggle_status()" method for an object of the class "
 ### test_light_positive_set_brightness_valid
 Positive test to verify that updating brightness to a valid value correctly affects power consumption calculation.
 
+### Negative Tests
+### test_light_negative_extreme_brightness
+Negative test to verify that the structure does not crash even with extremely high brightness.
+
 ### Boundary Tests
 ### test_light_boundary_brightness_zero
 Boundary test to check that a Light with brightness set to 0 returns 0 power consumption.
@@ -149,6 +153,10 @@ Unit test to verify that "toggle_status()" correctly changes the Thermostat’s 
 ### test_thermostat_positive_temperature_adjustment
 Positive test to check that setting a new target temperature correctly updates the attribute and adjusts power consumption.
 
+### Negative Tests
+### test_thermostat_negative_extreme_temperature
+Negative test to verify that the structure does not crash even with extremely high temperature difference .
+
 ### Boundary Tests
 ### test_thermostat_boundary_high_temperature_difference
 Boundary test to verify correct power consumption calculation with a high temperature difference of 40 degrees.
@@ -193,6 +201,10 @@ Unit test to check if the method "toggle_status" correctly changes the status of
 ### Positive Tests
 ### test_camera_positive_connection_flow
 Positive test to verify that connecting a Camera to a server updates the connection status and reflects correctly in the device description.
+
+### Negative Tests
+### test_camera_negative_low_resolution
+Negative test to verify that a Camera with negative resolution_factor correctly calculates power and does not crash right away even if resolution negative.
 
 ### Boundary Tests
 ### test_camera_boundary_resolution_five
