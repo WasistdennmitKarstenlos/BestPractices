@@ -1,6 +1,12 @@
-#SmartHouseManagement: Method Definition
+devices = {
+    "lights": [],
+    "cameras": [],
+    "thermostats": []
+}
+
+#SmartHouseManagement: Method Definitions
 #Filter for room and kind off device
-def shm_filter(search_type=None, search_room=None):
+def shm_filter(obj, search_type=None, search_room=None):
     filtered = []
     if search_type != None:
         if search_type == Light:
@@ -9,14 +15,14 @@ def shm_filter(search_type=None, search_room=None):
             index = "cameras"
         elif search_type == Thermostat:
             index = "thermostats"
-        for device in SmartHouseManagement[index]:
+        for device in obj[index]:
             filtered.append(device)
     else:
-        for device in SmartHouseManagement["lights"]:
+        for device in obj["lights"]:
             filtered.append(device) 
-        for device in SmartHouseManagement["cameras"]:
+        for device in obj["cameras"]:
             filtered.append(device)
-        for device in SmartHouseManagement["thermostats"]:
+        for device in obj["thermostats"]:
             filtered.append(device)
     
     if search_room != None:
@@ -26,12 +32,12 @@ def shm_filter(search_type=None, search_room=None):
     return filtered
 
 
-def get_all_connected_devices(ip=None):
+def get_all_connected_devices(obj, ip=None):
     filtered = []
 
-    for device in SmartHouseManagement["cameras"]:
+    for device in obj["cameras"]:
         filtered.append(device)
-    for device in SmartHouseManagement["thermostats"]:
+    for device in obj["thermostats"]:
         filtered.append(device)
     if ip is not None:
         for device in filtered[:]:
@@ -47,34 +53,34 @@ def get_all_connected_devices(ip=None):
         f"{call(device, 'describe_device')} The Powerconsumption is: {call(device, 'get_power_consumption')}." for device in filtered]
         
 #takes the filtered devices from "def shm_filter" and returns the total power consumption
-def calculate_total_power_consumption(search_type=None, search_room=None):
+def calculate_total_power_consumption(obj, search_type=None, search_room=None):
     total_power_consumption = 0
-    for device in shm_filter(search_type, search_room):
+    for device in shm_filter(obj, search_type, search_room):
         total_power_consumption += call(device, "get_power_consumption")
     return total_power_consumption
 
-def get_all_device_description(search_type=None, search_room=None):
-    return [call(device, "describe_device") for device in shm_filter(search_type, search_room)]
+def get_all_device_description(obj, search_type=None, search_room=None):
+    return [call(device, "describe_device") for device in shm_filter(obj, search_type, search_room)]
 
 
 #SmartHouseManagement: Class Definition
 SmartHouseManagement = {"_classname": "SmartHouseManagement",
-                        "lights": [],
-                        "cameras": [],
-                        "thermostats": [],
-                        "calculate_total_power_consumption": get_all_connected_devices,
-                        "get_all_device_description": calculate_total_power_consumption,
-                        "get_all_connected_devices": get_all_device_description
+                        "lights": devices["lights"].copy(),
+                        "cameras": devices["cameras"].copy(),
+                        "thermostats": devices["thermostats"].copy(),
+                        "calculate_total_power_consumption": calculate_total_power_consumption,
+                        "get_all_device_description": get_all_device_description,
+                        "get_all_connected_devices": get_all_connected_devices
                         }
 
 #SmartHouseManagement: Construction Function
-def new_shm(device):
+def add_device(device):
     if device["_class"] == Light:
-        SmartHouseManagement["lights"].append(device)
+        devices["lights"].append(device)
     elif device["_class"] == Camera:
-        SmartHouseManagement["cameras"].append(device)
+        devices["cameras"].append(device)
     elif device["_class"] == Thermostat:
-        SmartHouseManagement["thermostats"].append(device)
+        devices["thermostats"].append(device)
 
 
 # Device: Method Definitions
@@ -159,7 +165,7 @@ def light_new(name, location, base_power, status, brightness):
         "_class":Light,
         "brightness":brightness
     }
-    new_shm(light)
+    add_device(light)
     return light
 
 # Light: Class definition
@@ -207,7 +213,7 @@ def thermostat_new(name, location, base_power, status, room_temperature, target_
         "connected": False,
         "ip": ""
     }
-    new_shm(thermostat)
+    add_device(thermostat)
     return thermostat
 
 
@@ -258,7 +264,7 @@ def camera_new(name, location, base_power, status, resolution_factor):
         "connected": False,
         "ip": ""
     }
-    new_shm(camera)
+    add_device(camera)
     return camera
 
 
@@ -378,14 +384,14 @@ call(l, "toggle_status")
 # print(">Power Consumption")
 # print(call(living_room_camera, "get_power_consumption"))
 
-# # calculate_total_power_consumption
-# print(">Total Power Consumption")
-# light1 = make(Light, "Bed Light", "Bathroom", 100, "on", 80)
-# light2 = make(Light, "Desk Light", "Office", 120, "on", 60)
-# light3 = make(Light, "Bathroom Light", "Bathroom", 80, "off", 90)
+# calculate_total_power_consumption
+print(">Total Power Consumption")
+light1 = make(Light, "Bed Light", "Bathroom", 100, "on", 80)
+light2 = make(Light, "Desk Light", "Office", 120, "on", 60)
+light3 = make(Light, "Bathroom Light", "Bathroom", 80, "off", 90)
 
-# total = calculate_total_power_consumption(search_type=Light)
-# print("Total power consumption:", total, "\n")
+total = calculate_total_power_consumption(search_type=Light)
+print("Total power consumption:", total, "\n")
 
 # total1 = calculate_total_power_consumption(search_room="Bathroom")
 # print("Total power consumption in Bathroom:", total1, "\n")
