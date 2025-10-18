@@ -243,6 +243,35 @@ def teardown():
     sm.devices["thermostats"].clear()
     sm.devices["cameras"].clear()
 
+def test_shm_calculate_total_power_consumption():
+    setup()
+    mysmarthome = sm.shm_new("My Smart Home")
+
+    expected = sm.call(mysmarthome, "calculate_total_power_consumption", search_type=None, search_room=None)
+    assert expected == 10010
+    
+
+def test_shm_calculate_total_power_consumption_lights():
+    setup()
+    mysmarthome = sm.shm_new("My Smart Home")
+
+    expected = sm.call(mysmarthome, "calculate_total_power_consumption", search_type=sm.Light, search_room=None)
+    assert expected == 960
+    
+def test_shm_calculate_total_power_consumption_thermostats():
+    setup()
+    mysmarthome = sm.shm_new("My Smart Home")
+
+    expected = sm.call(mysmarthome, "calculate_total_power_consumption", search_type=sm.Thermostat, search_room=None)
+    assert expected == 9000
+    
+def test_shm_calculate_total_power_consumption_cameras():
+    setup()
+    mysmarthome = sm.shm_new("My Smart Home")
+
+    expected = sm.call(mysmarthome, "calculate_total_power_consumption", search_type=sm.Camera, search_room=None)
+    assert expected == 50
+    
 
 # Run all tests
 def run_tests():
