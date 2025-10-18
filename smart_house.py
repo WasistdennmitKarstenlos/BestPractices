@@ -1,20 +1,5 @@
-#SmartHouseManagement: Class Definition
-SmartHouseManagement = {"_classname": "SmartHouseManagement",
-                        "lights": [],
-                        "cameras": [],
-                        "thermostats": []}
-
-#SmartHouseManagement: Construction Function
-def new_shm(device):
-    if device["_class"] == Light:
-        SmartHouseManagement["lights"].append(device)
-    elif device["_class"] == Camera:
-        SmartHouseManagement["cameras"].append(device)
-    elif device["_class"] == Thermostat:
-        SmartHouseManagement["thermostats"].append(device)
-
+#SmartHouseManagement: Method Definition
 #Filter for room and kind off device
-#Probably improve structure
 def shm_filter(search_type=None, search_room=None):
     filtered = []
     if search_type != None:
@@ -61,7 +46,6 @@ def get_all_connected_devices(ip=None):
     return [
         f"{call(device, 'describe_device')} The Powerconsumption is: {call(device, 'get_power_consumption')}." for device in filtered]
         
-
 #takes the filtered devices from "def shm_filter" and returns the total power consumption
 def calculate_total_power_consumption(search_type=None, search_room=None):
     total_power_consumption = 0
@@ -71,6 +55,27 @@ def calculate_total_power_consumption(search_type=None, search_room=None):
 
 def get_all_device_description(search_type=None, search_room=None):
     return [call(device, "describe_device") for device in shm_filter(search_type, search_room)]
+
+
+#SmartHouseManagement: Class Definition
+SmartHouseManagement = {"_classname": "SmartHouseManagement",
+                        "lights": [],
+                        "cameras": [],
+                        "thermostats": [],
+                        "calculate_total_power_consumption": get_all_connected_devices,
+                        "get_all_device_description": calculate_total_power_consumption,
+                        "get_all_connected_devices": get_all_device_description
+                        }
+
+#SmartHouseManagement: Construction Function
+def new_shm(device):
+    if device["_class"] == Light:
+        SmartHouseManagement["lights"].append(device)
+    elif device["_class"] == Camera:
+        SmartHouseManagement["cameras"].append(device)
+    elif device["_class"] == Thermostat:
+        SmartHouseManagement["thermostats"].append(device)
+
 
 # Device: Method Definitions
 def make(cls, *args):
