@@ -221,6 +221,28 @@ def test_camera_toggle_status_off():
     assert c["status"] == "off"
 
 
+# Smart House Management Test Cases
+def setup():
+    # Clear devices before each test
+    teardown()
+    
+    l1 = sm.light_new("Living Room Light","Living Room",60,"on", 800)
+    l2 = sm.light_new("Bedroom Light","Bedroom",60,"on", 800)
+    t1 = sm.thermostat_new("Living Room Thermostat","Living Room",1500,"on", 22, 25)
+    t2 = sm.thermostat_new("Dining Room Thermostat","Dining Room",1500,"on", 22, 25)
+    c1 = sm.camera_new("Front Door Camera","Front Door",5,"on", 5)
+    c2 = sm.camera_new("Back Door Camera","Back Door",5,"on", 5)
+    sm.connect(c1, "10.0.0.1")
+    sm.connect(t1, "10.0.0.1")
+    sm.connect(l1, "10.0.0.1")
+    sm.connect(c2, "10.0.0.2")
+
+def teardown():
+    # Clear devices after each test
+    sm.devices["lights"].clear()
+    sm.devices["thermostats"].clear()
+    sm.devices["cameras"].clear()
+
 
 # Run all tests
 def run_tests():
