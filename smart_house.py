@@ -65,13 +65,19 @@ def get_all_device_description(obj, search_type=None, search_room=None):
 
 #SmartHouseManagement: Class Definition
 SmartHouseManagement = {"_classname": "SmartHouseManagement",
-                        "lights": devices["lights"].copy(),
-                        "cameras": devices["cameras"].copy(),
-                        "thermostats": devices["thermostats"].copy(),
                         "calculate_total_power_consumption": calculate_total_power_consumption,
                         "get_all_device_description": get_all_device_description,
                         "get_all_connected_devices": get_all_connected_devices
                         }
+
+def shm_new(name):
+    return {
+        "name":name,
+        "lights": devices["lights"].copy(),
+        "cameras": devices["cameras"].copy(),
+        "thermostats": devices["thermostats"].copy(),
+        "_class":SmartHouseManagement
+    }
 
 #SmartHouseManagement: Construction Function
 def add_device(device):
@@ -385,13 +391,13 @@ call(l, "toggle_status")
 # print(call(living_room_camera, "get_power_consumption"))
 
 # calculate_total_power_consumption
-print(">Total Power Consumption")
-light1 = make(Light, "Bed Light", "Bathroom", 100, "on", 80)
-light2 = make(Light, "Desk Light", "Office", 120, "on", 60)
-light3 = make(Light, "Bathroom Light", "Bathroom", 80, "off", 90)
+# print(">Total Power Consumption")
+# light1 = make(Light, "Bed Light", "Bathroom", 100, "on", 80)
+# light2 = make(Light, "Desk Light", "Office", 120, "on", 60)
+# light3 = make(Light, "Bathroom Light", "Bathroom", 80, "off", 90)
 
-total = calculate_total_power_consumption(search_type=Light)
-print("Total power consumption:", total, "\n")
+# total = calculate_total_power_consumption(search_type=Light)
+# print("Total power consumption:", total, "\n")
 
 # total1 = calculate_total_power_consumption(search_room="Bathroom")
 # print("Total power consumption in Bathroom:", total1, "\n")
