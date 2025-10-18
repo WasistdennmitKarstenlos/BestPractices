@@ -26,9 +26,7 @@ def shm_filter(obj, search_type=None, search_room=None):
             filtered.append(device)
     
     if search_room != None:
-        for device in filtered:
-            if device["location"] != search_room:
-                filtered.remove(device)
+        filtered = [device for device in filtered if device["location"] == search_room]   
     return filtered
 
 
@@ -308,14 +306,6 @@ def find(cls, method_name):
         return find(cls["_parent"], method_name)
     # Nothing found
     raise NotImplementedError(f"Method {method_name} is not implemented")
-
-
-
-
-
-l = light_new("Living Room Light","Living Room",60,"off", 800)
-call(l, "toggle_status")
-
 
 
 
