@@ -1,5 +1,7 @@
 import smart_house as sm
 import time
+import sys
+import inspect
 
 TEST_STATES = ("PASS", "FAIL", "ERROR")
 PASS, FAIL, ERROR = TEST_STATES
@@ -315,10 +317,19 @@ def run_tests():
     print("======Test Suite Start======")
     test_results = {PASS:0, FAIL:0, ERROR:0}
     
+    select = None
+    if "--select" in sys.argv:
+        index = sys.argv.index("--select")
+        if index +1 < len(sys.argv):
+            select = sys.argv[index +1]
+    
     start = time.perf_counter()
     for (name, test) in globals().items():
         if not name.startswith("test_"):
             continue
+        if select:
+            if not select in name:
+                continue
         try:
             test()
             result = PASS
