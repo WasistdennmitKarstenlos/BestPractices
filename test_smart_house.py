@@ -1,6 +1,10 @@
 import smart_house as sm
 import time
 import sys
+<<<<<<< test_smart_house.py
+=======
+import inspect
+>>>>>>> test_smart_house.py
 
 TEST_STATES = ("PASS", "FAIL", "ERROR")
 PASS, FAIL, ERROR = TEST_STATES
@@ -315,6 +319,13 @@ def test_camera_error_invalid_method():
 def run_tests():
     print("======Test Suite Start======")
     test_results = {PASS:0, FAIL:0, ERROR:0}
+    
+    select = None
+    if "--select" in sys.argv:
+        index = sys.argv.index("--select")
+        if index +1 < len(sys.argv):
+            select = sys.argv[index +1]
+    
     start = time.perf_counter()
 
     # sys.argv is a list with command line arguments -> variable verbose is True if --verbose is in the arguments
@@ -335,6 +346,10 @@ def run_tests():
         # Example:
         # No Verbose: python test_smart_house.py -> just tests run, variables skipped silently
         # With Verbose: python test_smart_house.py --verbose -> prints skipped variable names and types
+
+        if select:
+            if not select in name:
+                continue
 
         try:
             test()
@@ -363,6 +378,7 @@ def run_tests():
 
     print(f"======= \033[32m{test_results[PASS]} passed\033[0m, \033[33m{test_results[FAIL]} failed\033[0m, \033[31m{test_results[ERROR]} error\033[0m =======")
 
+
 # Showcase: test_variables that are not functions
 test_ex_v = "This is a test string"
 test_num = 42
@@ -372,3 +388,5 @@ test_states_c = TEST_STATES
 
 
 run_tests()
+
+

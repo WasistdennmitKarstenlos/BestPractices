@@ -1,21 +1,12 @@
-#SmartHouseManagement: Class Definition
-SmartHouseManagement = {"_classname": "SmartHouseManagement",
-                        "lights": [],
-                        "cameras": [],
-                        "thermostats": []}
+devices = {
+    "lights": [],
+    "cameras": [],
+    "thermostats": []
+}
 
-#SmartHouseManagement: Construction Function
-def new_shm(device):
-    if device["_class"] == Light:
-        SmartHouseManagement["lights"].append(device)
-    elif device["_class"] == Camera:
-        SmartHouseManagement["cameras"].append(device)
-    elif device["_class"] == Thermostat:
-        SmartHouseManagement["thermostats"].append(device)
-
+#SmartHouseManagement: Method Definitions
 #Filter for room and kind off device
-#Probably improve structure
-def shm_filter(search_type=None, search_room=None):
+def shm_filter(obj, search_type=None, search_room=None):
     filtered = []
     if search_type != None:
         if search_type == Light:
@@ -24,29 +15,27 @@ def shm_filter(search_type=None, search_room=None):
             index = "cameras"
         elif search_type == Thermostat:
             index = "thermostats"
-        for device in SmartHouseManagement[index]:
+        for device in obj[index]:
             filtered.append(device)
     else:
-        for device in SmartHouseManagement["lights"]:
+        for device in obj["lights"]:
             filtered.append(device) 
-        for device in SmartHouseManagement["cameras"]:
+        for device in obj["cameras"]:
             filtered.append(device)
-        for device in SmartHouseManagement["thermostats"]:
+        for device in obj["thermostats"]:
             filtered.append(device)
     
     if search_room != None:
-        for device in filtered:
-            if device["location"] != search_room:
-                filtered.remove(device)
+        filtered = [device for device in filtered if device["location"] == search_room]   
     return filtered
 
 
-def get_all_connected_devices(ip=None):
+def get_all_connected_devices(obj, ip=None):
     filtered = []
 
-    for device in SmartHouseManagement["cameras"]:
+    for device in obj["cameras"]:
         filtered.append(device)
-    for device in SmartHouseManagement["thermostats"]:
+    for device in obj["thermostats"]:
         filtered.append(device)
     if ip is not None:
         for device in filtered[:]:
@@ -61,16 +50,42 @@ def get_all_connected_devices(ip=None):
     return [
         f"{call(device, 'describe_device')} The Powerconsumption is: {call(device, 'get_power_consumption')}." for device in filtered]
         
-
 #takes the filtered devices from "def shm_filter" and returns the total power consumption
-def calculate_total_power_consumption(search_type=None, search_room=None):
+def calculate_total_power_consumption(obj, search_type=None, search_room=None):
     total_power_consumption = 0
-    for device in shm_filter(search_type, search_room):
+    for device in shm_filter(obj, search_type, search_room):
         total_power_consumption += call(device, "get_power_consumption")
     return total_power_consumption
 
-def get_all_device_description(search_type=None, search_room=None):
-    return [call(device, "describe_device") for device in shm_filter(search_type, search_room)]
+def get_all_device_description(obj, search_type=None, search_room=None):
+    return [call(device, "describe_device") for device in shm_filter(obj, search_type, search_room)]
+
+
+#SmartHouseManagement: Class Definition
+SmartHouseManagement = {"_classname": "SmartHouseManagement",
+                        "calculate_total_power_consumption": calculate_total_power_consumption,
+                        "get_all_device_description": get_all_device_description,
+                        "get_all_connected_devices": get_all_connected_devices
+                        }
+
+def shm_new(name):
+    return {
+        "name":name,
+        "lights": devices["lights"].copy(),
+        "cameras": devices["cameras"].copy(),
+        "thermostats": devices["thermostats"].copy(),
+        "_class":SmartHouseManagement
+    }
+
+#SmartHouseManagement: Construction Function
+def add_device(device):
+    if device["_class"] == Light:
+        devices["lights"].append(device)
+    elif device["_class"] == Camera:
+        devices["cameras"].append(device)
+    elif device["_class"] == Thermostat:
+        devices["thermostats"].append(device)
+
 
 # Device: Method Definitions
 def make(cls, *args):
@@ -154,7 +169,7 @@ def light_new(name, location, base_power, status, brightness):
         "_class":Light,
         "brightness":brightness
     }
-    new_shm(light)
+    add_device(light)
     return light
 
 # Light: Class definition
@@ -202,7 +217,7 @@ def thermostat_new(name, location, base_power, status, room_temperature, target_
         "connected": False,
         "ip": ""
     }
-    new_shm(thermostat)
+    add_device(thermostat)
     return thermostat
 
 
@@ -253,7 +268,7 @@ def camera_new(name, location, base_power, status, resolution_factor):
         "connected": False,
         "ip": ""
     }
-    new_shm(camera)
+    add_device(camera)
     return camera
 
 
@@ -269,9 +284,9 @@ Camera = {
 
 
 # Call a method on an object
-def call(obj, method_name, *args):
+def call(obj, method_name, *args, **kwargs):
     method = find(obj["_class"], method_name)
-    return method(obj, *args)
+    return method(obj, *args, **kwargs)
 
 # Find a method in the class hierarchy
 # Multiple inheritance, recursively
@@ -291,14 +306,6 @@ def find(cls, method_name):
         return find(cls["_parent"], method_name)
     # Nothing found
     raise NotImplementedError(f"Method {method_name} is not implemented")
-
-
-
-
-
-l = light_new("Living Room Light","Living Room",60,"off", 800)
-call(l, "toggle_status")
-
 
 
 
@@ -373,7 +380,7 @@ call(l, "toggle_status")
 # print(">Power Consumption")
 # print(call(living_room_camera, "get_power_consumption"))
 
-# # calculate_total_power_consumption
+# calculate_total_power_consumption
 # print(">Total Power Consumption")
 # light1 = make(Light, "Bed Light", "Bathroom", 100, "on", 80)
 # light2 = make(Light, "Desk Light", "Office", 120, "on", 60)
