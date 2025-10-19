@@ -1,10 +1,8 @@
 import smart_house as sm
 import time
 import sys
-<<<<<<< test_smart_house.py
-=======
 import inspect
->>>>>>> test_smart_house.py
+
 
 TEST_STATES = ("PASS", "FAIL", "ERROR")
 PASS, FAIL, ERROR = TEST_STATES
