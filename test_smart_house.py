@@ -354,6 +354,21 @@ def run_tests():
             print(f"{test.__name__}: \033[33m{result}\033[0m in {dur:.4f}s")
         else:  # ERROR
             print(f"{test.__name__}: \033[31m{result}\033[0m in {dur:.4f}s")
+
+    # report skipped test_variables if verbose
+    if verbose and test_variables:
+        print(f"\n======= Found {len(test_variables)} test variables (skipped) =======")
+        for var in test_variables:
+            print(f"  - {var}")
+
     print(f"======= \033[32m{test_results[PASS]} passed\033[0m, \033[33m{test_results[FAIL]} failed\033[0m, \033[31m{test_results[ERROR]} error\033[0m =======")
+
+# Showcase: test_variables that are not functions
+test_ex_v = "This is a test string"
+test_num = 42
+test_list = [1, 2, 3]
+test_dict = {"Nearly": "done"}
+test_states_c = TEST_STATES
+
 
 run_tests()
