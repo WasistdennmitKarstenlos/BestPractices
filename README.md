@@ -346,7 +346,6 @@ Dein Test erwartet: power == 0 (weil das Licht nicht "on" ist)
 Tatsächliches Ergebnis: power == 32 (weil 40 * 80 / 100 = 32 berechnet wird)
 
 ### 6. Prompt
-<<<<<<< test_smart_house.py 
 Showcase: test_variables that are not functions
 test_ex_v = "This is a test string"
 test_num = 42
@@ -354,7 +353,7 @@ test_list = [1, 2, 3]
 test_dict = {"Nearly": "done"}
 test_states_c = TEST_STATES
 run_tests()
-=======
+
 run_tests()
 test_smart_house.py
 
