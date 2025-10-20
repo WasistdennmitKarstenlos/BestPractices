@@ -1,6 +1,5 @@
 # Smart House
-This software allows managing your smart home. 
-
+This smart house management system allows users to control and monitor various devices within their home. Currently it supports thermostats, cameras and lights. Further, it allows various queries about the home, like analyzing the power consumption for the entire home, certain rooms, or certain device types.  
 
 ## Classes
 Our software uses the following classes: 
@@ -14,14 +13,79 @@ Our software uses the following classes:
 - Smart Home Class
 
 ### Parent Classes
+The Device class is used for any type of device while the Connectable class is used for devices that can be connected to a server. 
+Our subclasses inherit certain properties from one or both of these parent classes.
 
 ### Subclasses
-### Devices
 #### Light
-#### Camera 
+The Light class represents a smart lighting device that inherits from the Device class. 
+
+- Attributes
+    - Name
+    - location
+    - base_power
+    - status (on/off) 
+    - brightness (0-100). 
+
+- Methods
+    - get_power_consumption()
+        - calculates power usage as base_power * (brightness / 100) when on, or 0 when off. 
+    - describe_device()
+        - returns a string describing the light's status and brightness.
+
 #### Thermostat
+The Thermostat class represents a smart temperature control device that inherits from both Device and Connectable classes. 
+
+- Attributes
+    - name
+    - location
+    - base_power
+    - status (on/off)
+    - room_temperature
+    - target_temperature
+    - ip
+    - connected status. 
+- Methods
+    - set_target_temperature()
+        - Set a target temperature for the thermostat.
+    - get_target_temperature()
+        - Returns the currently set target temperature for the thermostat.
+    - get_power_consumption()
+        - Calculates power usage as base_power * |target_temperature - room_temperature| when on, or 0 when off. 
+    - describe_device()
+        - returns a string including connection status and temperatures.
+
+#### Camera
+The Camera class represents a smart surveillance device that inherits from both Device and Connectable classes. 
+
+- Attributes
+    - name
+    - location
+    - base_power
+    - status (on/off)
+    - resolution (low/medium/high based on resolution_factor)
+    - ip
+    - connected status. 
+- Methods
+    - get_power_consumption() 
+        - calculates power usage as base_power * resolution_factor when on, or 0 when off. 
+    - describe_device()
+        - returns a string describing resolution, status, and connection.
 
 ### Smart House Management
+The SmartHome class manages all devices in the home. It automatically tracks the devices that are registered in the home and provides analytics on power consumption, connection status and device information.
+
+
+- Attributes
+    (None)
+- Methods
+    - calculate_total_power_consumption() 
+        - calculates power usage for all devices 
+    - get_all_device_description()
+        - returns a list of strings describing all devices
+    - get_all_connected_devices()
+        - returns all devices that are connected to a certain server
+
 
 
 # Testing
