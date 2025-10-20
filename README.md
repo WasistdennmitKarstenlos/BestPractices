@@ -18,7 +18,7 @@ Our software uses the following classes:
 ### Subclasses
 ### Devices
 #### Light
-#### Camera 
+#### Camera
 #### Thermostat
 
 ### Smart House Management
@@ -29,7 +29,7 @@ Our software uses the following classes:
 For our testing strategy we will employ the following test types: 
 - Unit Tests: Test individual methods of each class in isolation. 
 - Positive Tests: We test that the system behaves as expected with valid inputs. 
-- Negative Tests: We test that the system behaves as expected with invalid inputs. 
+- Negative Tests: We test that the system behaves as expected with extreme inputs (not necessarily invalid). We rely on the robustness of the system and not the validation for every input.
 - Boundary Tests: We test the edges of valid input ranges. (ex: brightness > 100)
 - Error Tests: We test if the system triggers exceptions where expected. 
 
@@ -216,3 +216,96 @@ Error test to verify that calling a non existent method on a Camera object raise
 
 
 ## Use of Generative AI
+### Prompting Strategy
+Used AI to get feedback of code parts, understand error feedbacks in python and learning about Gitlab and Gitkraken.
+
+### Prompting (not ordered)
+### 1. Prompt
+1: what does this output mean? (.venv) jeankeim@MacBook-Pro-von-Jean py % /Users/jeankeim/py/.venv/bin/python /Users/jeankeim/py/SoCo_AS1_main.py
+Traceback (most recent call last):
+  File "/Users/jeankeim/py/SoCo_AS1_main.py", line 104, in <module>
+    bedroom_light = make(Light, "Bedtable Light", "Bedroom", 300, "off", 70)
+  File "/Users/jeankeim/py/SoCo_AS1_main.py", line 3, in make
+    return cls["_new"](args)
+           ~~~^^^^^^^^
+KeyError: '_new'
+
+### 2. Prompt
+2: und hier? (.venv) jeankeim@MacBook-Pro-von-Jean py % /Users/jeankeim/py/.venv/bin/python /Users/jeankeim/py/SoCo_AS1_main.py
+Traceback (most recent call last):
+  File "/Users/jeankeim/py/SoCo_AS1_main.py", line 113, in <module>
+    print(describe_device("Bedtable Light"))
+          ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/Users/jeankeim/py/SoCo_AS1_main.py", line 83, in describe_device
+    return f"The {call(thing, 'name')} is located in the {call(thing, 'location')}, is currently {call(thing, 'status')}, and is currently set to {call(thing, 'rightness')}% brightness."
+                  ~~~~^^^^^^^^^^^^^^^
+  File "/Users/jeankeim/py/SoCo_AS1_main.py", line 67, in call
+    method = find(obj["_class"], method_name)
+                  ~~~^^^^^^^^^^
+TypeError: string indices must be integers, not 'str'
+
+### 3. Prompt
+wieso checkt dieser code teil nur ob das device connected ist, wenn die ip Adresse gegeben ist? def get_all_connected_devices(ip=None):
+    filtered = []
+    for device in SmartHouseManagement["cameras"]:
+        filtered.append(device)
+    for device in SmartHouseManagement["thermostats"]:
+        filtered.append(device)
+    if ip != None:
+        for device in filtered:
+            if device["ip"] != ip:
+                filtered.remove(device)
+    for device in filtered:
+        if device["status"] == "off" or device["connected"] == False:
+            filtered.remove(device)
+    return [[call(device, "describe_device"), call(device, "get_power_consumption")] for device in filtered]
+
+### 4. Prompt
+Ok, wie mach ich jetzt den merge request in gitkraken?
+
+### 5. Prompt
+def light_get_power_consumption(thing):
+    return 0 if thing["status"] == "off" else round(thing["base_power"] * thing["brightness"] / 100)
+def test_light_negative_broken_status():
+   l = sm.light_new("Invalid Light", "Attic", 40, "broken", 80)
+   power = sm.call(l, "get_power_consumption")
+   assert power == 0
+failed
+Schauen wir uns die Implementierung der light_get_power_consumption Funktion an:
+
+def light_get_power_consumption(thing):
+    return 0 if thing["status"] == "off" else round(thing["base_power"] * thing["brightness"] / 100)
+
+Das Problem ist: Diese Funktion prüft nur, ob der Status exakt "off" ist. Wenn der Status "broken" ist (also weder "on" noch "off"), geht die Funktion in den else-Zweig und berechnet den Stromverbrauch, als wäre das Licht an.
+Was passiert konkret:
+Dein Test erwartet: power == 0 (weil das Licht nicht "on" ist)
+Tatsächliches Ergebnis: power == 32 (weil 40 * 80 / 100 = 32 berechnet wird)
+
+### 6. Prompt
+<<<<<<< test_smart_house.py 
+Showcase: test_variables that are not functions
+test_ex_v = "This is a test string"
+test_num = 42
+test_list = [1, 2, 3]
+test_dict = {"Nearly": "done"}
+test_states_c = TEST_STATES
+run_tests()
+=======
+run_tests()
+test_smart_house.py
+
+Ich bin jetzt im edit inline:
+Was muss ich hier machen?
+
+### 7. Prompt
+what is named keyword argument in python?
+
+### 8. Prompt
+def __call__(self, *args, **kwargs): self.calls.append([args, kwargs]) if self.func is not None: return self.func(*args, **kwargs) return self.value why do i need self calls append
+
+### 9. Prompt
+python print string change color
+
+### 10. Prompt
+Explain why this doesn't copy the contents when i create with sm.shm_new:
+(Screenshot attached of SmartHouseManagement Class definition)
