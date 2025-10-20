@@ -1,5 +1,8 @@
 import smart_house as sm
 import time
+import sys
+import inspect
+
 
 TEST_STATES = ("PASS", "FAIL", "ERROR")
 PASS, FAIL, ERROR = TEST_STATES
@@ -99,6 +102,36 @@ def test_light_toggle_status_off():
     sm.call(l, "toggle_status")
     assert l["status"] == "off"
 
+# Positive Test
+def test_light_positive_set_brightness_valid():
+    l = sm.light_new("Test Light", "Kitchen", 50, "on", 75)
+    # Test valid brightness operation
+    l["brightness"] = 90
+    assert l["brightness"] == 90 and sm.call(l, "get_power_consumption") == round(50 * 90 / 100)
+
+# Negative Test
+def test_light_negative_extreme_brightness():
+    l = sm.light_new("Extreme Light", "Test", 100, "on", 100000)
+    power = sm.call(l, "get_power_consumption")
+    assert power == 100000
+
+# Boundary Test
+def test_light_boundary_brightness_zero():
+    l = sm.light_new("Zero Brightness Light", "Closet", 100, "on", 0)
+    power = sm.call(l, "get_power_consumption")
+    assert power == 0
+
+# Error Test
+def test_light_error_missing_attribute():
+    l = sm.light_new("Incomplete Light", "Storage", 50, "on", 60)
+    # Delete required attributte
+    del l["brightness"]
+    try:
+        sm.call(l, "get_power_consumption")
+        # When trying to access missing key in dictionary -> KeyError
+        assert False, "Should have raised KeyError"
+    except KeyError:
+        pass
 
 
 # Thermostat Test Cases
@@ -160,6 +193,35 @@ def test_thermostat_toggle_status_off():
     sm.call(t, "toggle_status")
     assert t["status"] == "off"
 
+# Positive Test
+def test_thermostat_positive_temperature_adjustment():
+    t = sm.thermostat_new("Bedroom Thermostat", "Bedroom", 1000, "on", 18, 22)
+    sm.call(t, "set_target_temperature", 20)
+    power = sm.call(t, "get_power_consumption")
+    assert sm.call(t, "get_target_temperature") == 20 and power == 1000 * abs(20 - 18)
+
+# Negative Test
+def test_thermostat_negative_extreme_temperature():
+    t = sm.thermostat_new("Extreme Thermostat", "Lab", 1000, "on", -50, 150)
+    power = sm.call(t, "get_power_consumption")
+    assert power == 200000
+
+# Boundary Test
+def test_thermostat_boundary_high_temperature_difference():
+    t = sm.thermostat_new("Extreme Thermostat", "Freezer", 2000, "on", -10, 30)
+    power = sm.call(t, "get_power_consumption")
+    assert power == 80000
+
+# Error Test
+def test_thermostat_error_missing_temperature_attribute():
+    t = sm.thermostat_new("Error Thermostat", "Utility", 1100, "on", 19, 22)
+    del t["target_temperature"]
+    try:
+        sm.call(t, "get_power_consumption")
+        # KeyError than, when trying to access missing key in dictionary
+        assert False, "Should have raised KeyError"
+    except KeyError:
+        pass
 
 
 # Camera Test Cases
@@ -220,6 +282,35 @@ def test_camera_toggle_status_off():
     sm.call(c, "toggle_status")
     assert c["status"] == "off"
 
+# Positive Test
+def test_camera_positive_connection_flow():
+    c = sm.camera_new("Security Cam", "Entrance", 8, "on", 6)
+    sm.call(c, "connect", "10.0.0.1")
+    description = sm.call(c, "describe_device")
+    assert c["connected"] == True and "10.0.0.1" in description and "medium resolution" in description
+
+# Negative Test
+def test_camera_negative_low_resolution():
+    c = sm.camera_new("Low Res_Camera", "Storage", 10, "on", -5)
+    power = sm.call(c, "get_power_consumption")
+    assert power == -50
+
+# Boundary Test
+def test_camera_boundary_resolution_five():
+    c = sm.camera_new("Cam 5", "Hallway", 10, "on", 5)
+    description = sm.call(c, "describe_device")
+    # Resolution_factor >= 5 should be medium
+    assert "medium resolution" in description
+
+# Error Test
+def test_camera_error_invalid_method():
+    c = sm.camera_new("Method Error Cam", "Porch", 5, "on", 4)
+    try:
+        sm.call(c, "set_brightness", 100)
+        # NotImplementedError from find()
+        assert False, "Should have raised NotImplementedError"
+    except NotImplementedError:
+        pass
 
 # Smart House Management Test Cases
 def setup():
@@ -352,10 +443,37 @@ def run_tests():
     print("======Test Suite Start======")
     test_results = {PASS:0, FAIL:0, ERROR:0}
     
+    select = None
+    if "--select" in sys.argv:
+        index = sys.argv.index("--select")
+        if index +1 < len(sys.argv):
+            select = sys.argv[index +1]
+    
     start = time.perf_counter()
+
+    # sys.argv is a list with command line arguments -> variable verbose is True if --verbose is in the arguments
+    verbose = "--verbose" in sys.argv
+    # capture names of variables beginning with "test_"
+    test_variables = []
+
     for (name, test) in globals().items():
         if not name.startswith("test_"):
             continue
+
+        # Check if its a function
+        if not callable(test):
+            test_variables.append(name)
+            if verbose:
+                print(f"Skipping variable: {name} (type: {type(test).__name__})")
+            continue
+        # Example:
+        # No Verbose: python test_smart_house.py -> just tests run, variables skipped silently
+        # With Verbose: python test_smart_house.py --verbose -> prints skipped variable names and types
+
+        if select:
+            if not select in name:
+                continue
+
         try:
             test()
             result = PASS
@@ -374,6 +492,24 @@ def run_tests():
             print(f"{test.__name__}: \033[33m{result}\033[0m in {dur:.4f}s")
         else:  # ERROR
             print(f"{test.__name__}: \033[31m{result}\033[0m in {dur:.4f}s")
+
+    # report skipped test_variables if verbose
+    if verbose and test_variables:
+        print(f"\n======= Found {len(test_variables)} test variables (skipped) =======")
+        for var in test_variables:
+            print(f"  - {var}")
+
     print(f"======= \033[32m{test_results[PASS]} passed\033[0m, \033[33m{test_results[FAIL]} failed\033[0m, \033[31m{test_results[ERROR]} error\033[0m =======")
 
+
+# Showcase: test_variables that are not functions
+test_ex_v = "This is a test string"
+test_num = 42
+test_list = [1, 2, 3]
+test_dict = {"Nearly": "done"}
+test_states_c = TEST_STATES
+
+
 run_tests()
+
+
