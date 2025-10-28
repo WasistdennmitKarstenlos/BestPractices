@@ -1,1 +1,18 @@
-# Showcase solution in first step assignment
+["seq",
+  ["set", "a", ["AND", 1, 1]],
+  ["set", "s", ["AND", 1, 0]],
+  ["set", "r", ["AND", 0, 0]],
+  ["set", "d", ["OR", 0, 0]],
+  ["set", "f", ["OR", 1, 0]],
+  ["set", "g", ["NOT", 1]],
+  ["set", "h", ["NOT", 0]],
+  ["print", ["get", "a"]],
+  ["print", ["get", "s"]],
+  ["print", ["get", "r"]],
+  ["print", ["get", "d"]],
+  ["print", ["get", "f"]],
+  ["print", ["get", "g"]],
+  ["print", ["get", "h"]]
+]
+
+
