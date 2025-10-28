@@ -101,7 +101,7 @@ def do_NOT(args, env):
 
 
 def do_print(args, env):
-    args = [do(env, a) for a in args]
+    args = [do(a, env) for a in args]
     print(*args)
     return None
 
