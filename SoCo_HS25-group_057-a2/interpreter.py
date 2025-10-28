@@ -69,6 +69,37 @@ def do_subtrahieren(args, envs):
     return left - right
 
 
+def do_AND(args, env):
+    assert len(args) == 2
+    left = do(args[0], env)
+    if left == 0:
+        return 0
+    right = do(args[1], env)
+    if right == 0:
+        return 0
+    return 1
+
+
+def do_OR(args, env):
+    assert len(args) == 2
+    left = do(args[0], env)
+    if left == 1:
+        return 1
+    right = do(args[1], env)
+    if right == 1:
+        return 1
+    return 0
+
+
+def do_NOT(args, env):
+    assert len(args) == 1
+    value = do(args[0], env)
+    if value == 1:
+        return 0
+    return 1
+
+
+
 def do_print(args, env):
     args = [do(env, a) for a in args]
     print(*args)
