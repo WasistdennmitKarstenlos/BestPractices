@@ -99,6 +99,23 @@ def do_NOT(args, env):
     return 1
 
 
+# do_until() is like a normal while loop, but the condition is checked after the body is executed and not before
+def do_until(args, envs):
+    assert len(args) == 2   #conditon and body
+    condition = args[0]     #bolean expression
+    body = args[1]          #list of operations
+
+    # execute body until condition is True
+    while True:
+        do(body, envs)
+
+        # check condition output after body execution, if true break
+        result = do(condition, envs)
+        if result == 1:
+            break
+
+    return None
+
 
 def do_print(args, env):
     args = [do(a, env) for a in args]
