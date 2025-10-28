@@ -12,7 +12,15 @@
   ["print", ["get", "d"]],
   ["print", ["get", "f"]],
   ["print", ["get", "g"]],
-  ["print", ["get", "h"]]
+  ["print", ["get", "h"]],
+  ["set", "c", 0],
+  ["until",
+    ["OR", ["get", "c"], 1],
+    ["seq",
+      ["print", ["get", "c"]],
+      ["set", "c", ["addieren", ["get", "c"], 1]]
+    ]
+  ]
 ]
 
 
