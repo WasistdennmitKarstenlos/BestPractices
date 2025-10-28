@@ -278,6 +278,49 @@ Boundary test to check that a resolution_factor of exactly 5 is correctly classi
 ### test_camera_error_invalid_method
 Error test to verify that calling a non existent method on a Camera object raises a NotImplementedError.
 
+### SmartHouseManagement
+### Unit Tests
+### test_shm_calculate_total_power_consumption
+Unit test to check that the method "calculate_total_power_consumption()" correctly gets the total power consumption of all devices.
+
+### test_shm_calculate_total_power_consumption_lights
+Unit test to check that the method "calculate_total_power_consumption()" with search_type=sm.Light correctly gets the total power consumption of all lights.
+
+### test_shm_calculate_total_power_consumption_thermostats
+Unit test to check that the method "calculate_total_power_consumption()" with search_type=sm.Thermostat correctly gets the total power consumption of all thermostats.
+
+### test_shm_calculate_total_power_consumption_cameras
+Unit test to check that the method "calculate_total_power_consumption()" with search_type=sm.Camera correctly gets the total power consumption of all cameras.
+
+### test_shm_get_all_device_description_filter_type_light
+Unit test to check that the method "get_all_device_description()" with search_type=sm.Light correctly returns description of all lights.
+
+### test_shm_get_all_device_description_filter_type_camera
+Unit test to check that the method "get_all_device_description()" with search_type=sm.Camera correctly returns description of all cameras.
+
+### test_shm_get_all_device_description_filter_type_thermostat
+Unit test to check that the method "get_all_device_description()" with search_type=sm.Thermostat correctly returns description of all thermostats.
+
+### test_shm_get_all_device_description_filter_room_dining
+Unit test to check that the method "get_all_device_description()" with search_room="Dining Room" correctly returns descriptions of all devices in "Dining Room".
+
+### test_shm_get_all_device_description_filter_room_living
+Unit test to check that the method "get_all_device_description()" with search_room="Living Room" correctly returns descriptions of all devices in "Living Room".
+
+### test_shm_get_all_device_description_filter_room_bed
+Unit test to check that the method "get_all_device_description()" with search_room="Bedroom" correctly returns descriptions of all devices in "Bedroom".
+
+### test_shm_get_all_device_description_filter_room_and_type
+Unit test to check that the method "get_all_device_description()" correctly returns all devices of specific type and in a specific room. In this case we chose search_type=sm.Light and search_room="Living Room".
+
+### test_shm_get_all_device_description_filter_room_not_exist
+Unit test to check that, if the given room doesn't exist(in this case search_room="Attic"), the method "get_all_device_description()" returns an empty list.
+
+### test_shm_get_all_connected_devices
+Unit test to check that the mothod "get_all_connected_devices()" with ip=None returns all devices currently connected and have status on.
+
+### test_shm_get_all_connected_devices_filter_by_ip
+Unit test to check that the mothod "get_all_connected_devices()" with an given ip adress, in this case ip='10.0.0.1', returns all devices currently connected to the given ip adress and have status on.
 
 ## Use of Generative AI
 ### Prompting Strategy
