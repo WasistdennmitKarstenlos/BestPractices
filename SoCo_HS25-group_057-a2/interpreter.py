@@ -69,6 +69,43 @@ def do_subtrahieren(args, envs):
     return left - right
 
 
+def do_lessThan(args, envs): 
+    assert len(args) == 2 
+    left = do(args[0],envs) 
+    right = do(args[1],envs) 
+    return True if left < right else False
+
+def do_greaterThan(args, envs): 
+    assert len(args) == 2 
+    left = do(args[0],envs) 
+    right = do(args[1],envs) 
+    return True if left > right else False
+
+def do_lessThanEqual(args, envs): 
+    assert len(args) == 2 
+    left = do(args[0],envs) 
+    right = do(args[1],envs) 
+    return True if left <= right else False
+
+def do_greaterThanEqual(args, envs): 
+    assert len(args) == 2 
+    left = do(args[0],envs) 
+    right = do(args[1],envs) 
+    return True if left >= right else False
+
+def do_equal(args, envs): 
+    assert len(args) == 2 
+    left = do(args[0],envs) 
+    right = do(args[1],envs) 
+    return True if left == right else False
+
+def do_notEqual(args, envs): 
+    assert len(args) == 2 
+    left = do(args[0],envs) 
+    right = do(args[1],envs) 
+    return True if left != right else False
+
+
 def do_AND(args, env):
     assert len(args) == 2
     left = do(args[0], env)
