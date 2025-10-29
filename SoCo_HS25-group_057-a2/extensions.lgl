@@ -11,6 +11,8 @@
   ["set", "ari_p", ["potenz", 2, 4]],
   ["set", "ari_mo", ["modulo", 33, 17]],
   ["set", "ari_mixed", ["modulo", ["potenz", 2, 4], ["dividieren", ["multiplizieren", 20, 9], ["multiplizieren", 3, 5]]]],
+  ["set", "mySet", ["set_create"]],
+  ["print", ["get", "mySet"]],
   ["print", ["get", "a"]],
   ["print", ["get", "s"]],
   ["print", ["get", "r"]],

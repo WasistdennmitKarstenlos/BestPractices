@@ -126,6 +126,10 @@ def do_NOT(args, env):
         return 0
     return 1
 
+# Set 
+def do_set_create(args, env):
+    assert len(args) == 0
+    return {}
 
 # do_until() is like a normal while loop, but the condition is checked after the body is executed and not before
 def do_until(args, envs):
