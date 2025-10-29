@@ -69,6 +69,34 @@ def do_subtrahieren(args, envs):
     return left - right
 
 
+def do_multiplizieren(args, envs): 
+    assert len(args) == 2 
+    left = do(args[0],envs) 
+    right = do(args[1],envs) 
+    return left * right 
+ 
+
+def do_dividieren(args, envs): 
+    assert len(args) == 2 
+    left = do(args[0],envs) 
+    right = do(args[1],envs) 
+    return left / right
+ 
+
+def do_potenz(args, envs): 
+    assert len(args) == 2 
+    left = do(args[0],envs) 
+    right = do(args[1],envs) 
+    return left ** right 
+ 
+
+def do_modulo(args, envs): 
+    assert len(args) == 2 
+    left = do(args[0],envs) 
+    right = do(args[1],envs) 
+    return left % right 
+
+
 def do_AND(args, env):
     assert len(args) == 2
     left = do(args[0], env)
