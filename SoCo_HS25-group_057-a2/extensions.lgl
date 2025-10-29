@@ -6,6 +6,11 @@
   ["set", "f", ["OR", 1, 0]],
   ["set", "g", ["NOT", 1]],
   ["set", "h", ["NOT", 0]],
+  ["set", "ari_m", ["multiplizieren", 4, 4]],
+  ["set", "ari_d", ["dividieren", 64, 4]],
+  ["set", "ari_p", ["potenz", 2, 4]],
+  ["set", "ari_mo", ["modulo", 33, 17]],
+  ["set", "ari_mixed", ["modulo", ["potenz", 2, 4], ["dividieren", ["multiplizieren", 20, 9], ["multiplizieren", 3, 5]]]],
   ["print", ["get", "a"]],
   ["print", ["get", "s"]],
   ["print", ["get", "r"]],
@@ -13,6 +18,11 @@
   ["print", ["get", "f"]],
   ["print", ["get", "g"]],
   ["print", ["get", "h"]],
+  ["print", ["get", "ari_m"]],
+  ["print", ["get", "ari_d"]],
+  ["print", ["get", "ari_p"]],
+  ["print", ["get", "ari_mo"]],
+  ["print", ["get", "ari_mixed"]],
   ["set", "c", 0],
   ["until",
     ["OR", ["get", "c"], 1],
@@ -22,5 +32,3 @@
     ]
   ]
 ]
-
-
