@@ -129,7 +129,15 @@ def do_NOT(args, env):
 # Set 
 def do_set_create(args, env):
     assert len(args) == 0
-    return {}
+    return set()
+
+def do_set_insert(args, env):
+    mySet = do(args[0], env)
+    assert len(args) >= 2 and isinstance(mySet, set)
+    for a in args[1:]:
+        value = do(a, env)
+        mySet.add(value)
+    return mySet
 
 # do_until() is like a normal while loop, but the condition is checked after the body is executed and not before
 def do_until(args, envs):
