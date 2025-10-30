@@ -1,1 +1,6 @@
-# Showcase solution of third step assignment
+["seq",
+  ["set", "square", ["func", ["x"], ["multiplizieren", ["get", "x"], ["get", "x"]]]],
+  ["set", "A", [1, 2, 3, 4]],
+  ["set", "B", ["map", ["get", "A"], "square"]],
+  ["print", ["get", "B"]]
+]
