@@ -145,6 +145,15 @@ def do_set_exists(args, env):
     value = do(args[1], env)
     return True if value in mySet else False
 
+def do_set_merge(args, env):
+    assert len(args) == 2
+    set1 = do(args[0], env)
+    set2 = do(args[1], env)
+    
+    for e in set2:
+        set1.add(e)
+    return set1
+
 
 def do_set_size(args, env):
     assert len(args) == 1
