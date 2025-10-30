@@ -215,6 +215,57 @@ def do_until(args, envs):
     return None
 
 
+def do_create_array(args, envs):
+    assert len(args) == 1
+    length = do(args[0],envs)
+    assert isinstance(length, int)
+    assert length >=0
+    array = []
+    while length > 0:
+        array.append(0)
+        length -=1
+    return array
+
+
+def do_get_array(args, envs):
+    assert len(args) == 2
+    array = do(args[0], envs)
+    index = do(args[1], envs)
+    assert isinstance(array, list)
+    assert isinstance(index, int)
+    assert index < len(array)
+    return array[index]
+
+
+def do_set_array(args, envs):
+    assert len(args) == 3
+    array = do(args[0], envs)
+    index = do(args[1], envs)
+    val = do(args[2], envs)
+    assert isinstance(array, list)
+    assert isinstance(index, int)
+    assert index < len(array)
+    array[index] = val
+    return array
+
+
+def do_size_array(args, envs):
+    assert len(args) == 1
+    array = do(args[0], envs)
+    return len(array)
+
+
+def do_concatenate(args, envs):
+    assert len(args) == 3
+    name = args[0]
+    assert isinstance(name, str)
+    arr1 = do(args[1], envs)
+    arr2 = do(args[2], envs)
+    array = arr1 + arr2
+    env_set(name, array, envs)
+    return array
+
+
 def do_print(args, env):
     args = [do(a, env) for a in args]
     print(*args)
