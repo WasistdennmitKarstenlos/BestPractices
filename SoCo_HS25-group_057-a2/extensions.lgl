@@ -11,6 +11,28 @@
   ["set", "ari_p", ["potenz", 2, 4]],
   ["set", "ari_mo", ["modulo", 33, 17]],
   ["set", "ari_mixed", ["modulo", ["potenz", 2, 4], ["dividieren", ["multiplizieren", 20, 9], ["multiplizieren", 3, 5]]]],
+
+  ["set", "set1", ["set_create"]],
+  ["print", ["get", "set1"]],
+  ["set", "set1", ["set_insert", ["get", "set1"], 2,4,5]],
+  ["print", ["get", "set1"]],
+  ["print", ["set_exists", ["get", "set1"], 2]],
+  ["print", ["set_size", ["get", "set1"]]],
+
+  ["set", "set2", ["set_create"]],
+  ["set", "set2", ["set_insert", ["get", "set2"], 2,6,7]],
+  ["print", ["get", "set2"]],
+
+  ["set", "set3", ["set_merge", ["get", "set1"], ["get", "set2"]]],
+  ["print", ["get", "set3"]],
+
+  ["print", ["get", "a"]],
+  ["print", ["get", "s"]],
+  ["print", ["get", "r"]],
+  ["print", ["get", "d"]],
+  ["print", ["get", "f"]],
+  ["print", ["get", "g"]],
+  ["print", ["get", "h"]],
   ["print", ["get", "bool_a"]],
   ["print", ["get", "bool_s"]],
   ["print", ["get", "bool_r"]],

@@ -163,6 +163,39 @@ def do_NOT(args, env):
         return 0
     return 1
 
+# Set 
+def do_set_create(args, env):
+    assert len(args) == 0
+    return set()
+
+def do_set_insert(args, env):
+    mySet = do(args[0], env)
+    assert len(args) >= 2 and isinstance(mySet, set)
+    for a in args[1:]:
+        value = do(a, env)
+        mySet.add(value)
+    return mySet
+
+def do_set_exists(args, env):
+    assert len(args) == 2
+    mySet = do(args[0], env)
+    value = do(args[1], env)
+    return True if value in mySet else False
+
+def do_set_merge(args, env):
+    assert len(args) == 2
+    set1 = do(args[0], env)
+    set2 = do(args[1], env)
+    
+    for e in set2:
+        set1.add(e)
+    return set1
+
+
+def do_set_size(args, env):
+    assert len(args) == 1
+    mySet = do(args[0], env)
+    return len(mySet)
 
 # do_until() is like a normal while loop, but the condition is checked after the body is executed and not before
 def do_until(args, envs):
