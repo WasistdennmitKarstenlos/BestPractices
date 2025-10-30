@@ -17,6 +17,7 @@
   ["set", "mySet", ["set_insert", ["get", "mySet"], 4]],
   ["print", ["get", "mySet"]],
   ["print", ["set_exists", ["get", "mySet"], 2]],
+  ["print", ["set_size", ["get", "mySet"]]],
   ["print", ["get", "a"]],
   ["print", ["get", "s"]],
   ["print", ["get", "r"]],

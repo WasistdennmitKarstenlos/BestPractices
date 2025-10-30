@@ -144,6 +144,13 @@ def do_set_exists(args, env):
     mySet = do(args[0], env)
     value = do(args[1], env)
     return True if value in mySet else False
+
+
+def do_set_size(args, env):
+    assert len(args) == 1
+    mySet = do(args[0], env)
+    return len(mySet)
+
 # do_until() is like a normal while loop, but the condition is checked after the body is executed and not before
 def do_until(args, envs):
     assert len(args) == 2   #conditon and body
