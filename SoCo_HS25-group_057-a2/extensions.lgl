@@ -26,13 +26,6 @@
   ["set", "set3", ["set_merge", ["get", "set1"], ["get", "set2"]]],
   ["print", ["get", "set3"]],
 
-  ["print", ["get", "a"]],
-  ["print", ["get", "s"]],
-  ["print", ["get", "r"]],
-  ["print", ["get", "d"]],
-  ["print", ["get", "f"]],
-  ["print", ["get", "g"]],
-  ["print", ["get", "h"]],
   ["print", ["get", "bool_a"]],
   ["print", ["get", "bool_s"]],
   ["print", ["get", "bool_r"]],
