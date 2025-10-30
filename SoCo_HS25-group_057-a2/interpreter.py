@@ -266,6 +266,32 @@ def do_concatenate(args, envs):
     return array
 
 
+def do_map(args, envs):
+    # map needs array and function name
+    if len(args) != 2:
+        raise ValueError("Map has 2 arguments")
+
+    list_original = do(args[0], envs)
+
+    function_name = args[1]
+    function_dev = env_get(function_name, envs)
+
+    parameter = function_dev[1]
+    body = function_dev[2]
+    if len(parameter) != 1:
+        raise ValueError("Map has only one parameter")
+
+    res = []
+    for element in list_original:
+        # Local env for each element in the array, so that it can be appended to envs and removed after use
+        local_env = {parameter[0]: element}
+        envs.append(local_env)
+        mapped_value = do(body, envs)
+        res.append(mapped_value)
+        envs.pop()
+    return res
+
+
 def do_print(args, env):
     args = [do(a, env) for a in args]
     print(*args)
@@ -327,9 +353,18 @@ OPS = {
 def do(program, envs):  # ["addieren",1,2]
     if isinstance(program, int):
         return program
-    assert program[0] in OPS, f"Unkown operation {program[0]}"
-    func = OPS[program[0]]
-    return func(program[1:], envs)
+    if isinstance(program, list):
+        # If empty list or first element is not a string, treat as real array, not as an operation
+        if len(program) == 0 or not isinstance(program[0], str):
+            return program
+
+        # otherwise, it's an operation
+        assert program[0] in OPS, f"Unkown operation {program[0]}"
+        func = OPS[program[0]]
+        return func(program[1:], envs)
+
+    return program
+
 
 
 def main():
