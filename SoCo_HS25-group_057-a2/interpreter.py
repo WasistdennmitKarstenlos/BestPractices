@@ -3,6 +3,7 @@
 import sys
 import json
 import pprint
+import time
 
 env = dict()
 
@@ -322,8 +323,10 @@ def do_reduce(args, envs):
 
 
 def do_print(args, env):
+    trace_input("print")
     args = [do(a, env) for a in args]
     print(*args)
+    trace_func_exit("print")
     return None
 
 
@@ -339,6 +342,9 @@ def do_func(args, env):
 def do_call(args, envs):
     assert len(args) >= 1
     assert isinstance(args[0], str)
+    # Tracing
+    trace_input(args[0])
+
     name_func = args[0]  # same
     values = [do(a, envs) for a in args[1:]]  # [3]
 
@@ -357,6 +363,9 @@ def do_call(args, envs):
     envs.append(local_env)
     result = do(body, envs)  # ["get","num"]
     envs.pop()
+
+    # Tracing
+    trace_func_exit(args[0])
 
     return result
 
@@ -394,6 +403,25 @@ def do(program, envs):  # ["addieren",1,2]
 
     return program
 
+
+# Step 4 : Trace feature
+# 1. Added Trace_on variable to check if tracing is enabled
+# 2. Added Trace_inputs list to store tracing information
+# 3. Created trace_input and trace_func_exit functions to log tracing information
+# 4. Adjusted do_call to call trace_input and trace_func_exit
+# 5. Adjusted do_print() to call trace_input and trace_func_exit
+# What needs to be done: printing tracing (evaluating results in Trace_inputs and print them like specified in paper),
+# main() adjusting to call tracing function if --trace is provided in command line arguments.
+
+Trace_on = "--trace" in sys.argv
+Trace_inputs = []
+def trace_input(name):
+    if Trace_on:
+        Trace_inputs.append((name, "enter", time.perf_counter()))
+
+def trace_func_exit(name):
+    if Trace_on:
+        Trace_inputs.append((name, "exit", time.perf_counter()))
 
 
 def main():
