@@ -1,6 +1,11 @@
 ["seq",
   ["set", "square", ["func", ["x"], ["multiplizieren", ["get", "x"], ["get", "x"]]]],
   ["set", "A", [1, 2, 3, 4]],
-  ["set", "B", ["map", ["get", "A"], "square"]],
-  ["print", ["get", "B"]]
+  ["set", "A", ["map", ["get", "A"], "square"]],
+  ["print", ["get", "A"]],
+
+  ["set", "add", ["func", ["a", "b"], ["addieren", ["get", "a"], ["get", "b"]]]],
+  ["set", "C", [1, 2, 3, 4]],
+  ["set", "C", ["reduce", ["get", "C"], "add"]],
+  ["print", ["get", "C"]]
 ]
