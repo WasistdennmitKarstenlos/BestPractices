@@ -7,5 +7,14 @@
   ["set", "add", ["func", ["a", "b"], ["addieren", ["get", "a"], ["get", "b"]]]],
   ["set", "C", [1, 2, 3, 4]],
   ["set", "C", ["reduce", ["get", "C"], "add"]],
-  ["print", ["get", "C"]]
+  ["print", ["get", "C"]],
+
+  ["set", "larger_ten_func", ["func", ["n"], ["greaterThan", ["get", "n"], 10]]],
+  ["set", "A", ["create_array", 4]],
+  ["set_array", ["get","A"], 0, 12],
+  ["set_array", ["get","A"], 1, 8],
+  ["set_array", ["get","A"], 2, 10],
+  ["set_array", ["get","A"], 3, 80],
+  ["set", "B", ["filter", ["get", "A"], "larger_ten_func"]],
+  ["print", ["get", "B"]]
 ]
