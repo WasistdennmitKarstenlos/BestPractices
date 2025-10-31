@@ -266,6 +266,61 @@ def do_concatenate(args, envs):
     return array
 
 
+def do_map(args, envs):
+    # map needs array and function name
+    if len(args) != 2:
+        raise ValueError("Map has 2 arguments")
+
+    list_original = do(args[0], envs)
+
+    function_name = args[1]
+    function_dev = env_get(function_name, envs)
+
+    parameter = function_dev[1]
+    body = function_dev[2]
+
+    res = []
+    for element in list_original:
+        # Local env for each element in the array, so that it can be appended to envs and removed after use
+        local_env = {parameter[0]: element}
+        envs.append(local_env)
+        mapped_value = do(body, envs)
+        res.append(mapped_value)
+        envs.pop()
+    return res
+
+
+def do_reduce(args, envs):
+    # reduce needs array and function name
+    if len(args) != 2:
+        raise ValueError("Reduce has 2 arguments")
+
+    list_original = do(args[0], envs)
+    function_name = args[1]
+
+    # Base Case
+    if len(list_original) == 1:
+        return list_original[0]
+
+    function_dev = env_get(function_name, envs)
+    parameter = function_dev[1]
+    body = function_dev[2]
+
+    first = list_original[0]
+    second = list_original[1]
+    rest = list_original[2:]
+
+    local_env = {parameter[0]: first, parameter[1]: second}
+    envs.append(local_env)
+    # function call: addieren(first, second)
+    result = do(body, envs)
+    envs.pop()
+
+    # recursive call to reduce with new array
+    new_array = [result] + rest
+    return do_reduce([new_array, function_name], envs)
+
+
 def do_print(args, env):
     args = [do(a, env) for a in args]
     print(*args)
@@ -327,9 +382,18 @@ OPS = {
 def do(program, envs):  # ["addieren",1,2]
     if isinstance(program, int):
         return program
-    assert program[0] in OPS, f"Unkown operation {program[0]}"
-    func = OPS[program[0]]
-    return func(program[1:], envs)
+    if isinstance(program, list):
+        # If empty list or first element is not a string, treat as real array, not as an operation
+        if len(program) == 0 or not isinstance(program[0], str):
+            return program
+
+        # otherwise, it's an operation
+        assert program[0] in OPS, f"Unkown operation {program[0]}"
+        func = OPS[program[0]]
+        return func(program[1:], envs)
+
+    return program
+
 
 
 def main():
