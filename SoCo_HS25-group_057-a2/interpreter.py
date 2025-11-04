@@ -77,8 +77,8 @@ def do_lessThan(args, envs):
 
 def do_greaterThan(args, envs): 
     assert len(args) == 2 
-    left = do(args[0],envs) 
-    right = do(args[1],envs) 
+    left = do(args[0],envs)
+    right = do(args[1],envs)
     return True if left > right else False
 
 def do_lessThanEqual(args, envs): 
@@ -319,6 +319,16 @@ def do_reduce(args, envs):
     # recursive call to reduce with new array
     new_array = [result] + rest
     return do_reduce([new_array, function_name], envs)
+
+
+def do_filter(args, envs):
+    assert len(args) == 2
+    object = do(args[0], envs)
+    arr = []
+    for element in object:
+        if do(["call", args[1], element], envs) == True:
+            arr.append(element)
+    return arr
 
 
 def do_print(args, env):
