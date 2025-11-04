@@ -410,8 +410,8 @@ def do(program, envs):  # ["addieren",1,2]
 # 3. Created trace_input and trace_func_exit functions to log tracing information
 # 4. Adjusted do_call to call trace_input and trace_func_exit
 # 5. Adjusted do_print() to call trace_input and trace_func_exit
-# What needs to be done: printing tracing (evaluating results in Trace_inputs and print them like specified in paper),
-# main() adjusting to call tracing function if --trace is provided in command line arguments.
+# 6. print_trace() function to print the trace in a structured format.
+# 7. main() adjusting to call tracing function if --trace is provided in command line arguments.
 
 Trace_on = "--trace" in sys.argv
 Trace_inputs = []
@@ -424,12 +424,63 @@ def trace_func_exit(name):
         Trace_inputs.append((name, "exit", time.perf_counter()))
 
 
+def print_trace():
+    if not Trace_on:
+        return
+
+    print("\nmain")
+
+    durations = {}
+    # stack to keep track of depth of function calls
+    stack = []
+
+    # first pass to calculate durations
+    for name, event, timestamp in Trace_inputs:
+        if event == "enter":
+            stack.append((name, timestamp))
+
+        elif event == "exit":
+            if len(stack) != 0:
+                func_name, start_time = stack.pop()
+                duration = (timestamp - start_time) * 1000
+                durations[(func_name, start_time)] = duration
+
+    # second pass to print trace with durations
+    stack = []
+    for name, event, timestamp in Trace_inputs:
+        if event == "enter":
+            depth = len(stack)
+
+            if depth == 0:
+                beginning = "+-- "
+            else:
+                beginning = "|   " * depth + "+-- "
+
+            # Get duration
+            duration = durations.get((name, timestamp),0)
+
+            print(f"{beginning}{name} ({duration:.2f}ms)")
+            stack.append(name)
+
+        elif event == "exit":
+            if len(stack) != 0:
+                stack.pop()
+
+
 def main():
-    filename = sys.argv[1]
+
+    if sys.argv[1] == "--trace":
+        filename = sys.argv[2]
+    else:
+        filename = sys.argv[1]
+
     with open(filename, 'r') as f:
         program = json.load(f)
         envs = [dict()]
         result = do(program, envs)
+
+    print_trace()
+
     print(">>>", result)
     pprint.pprint(envs)
 
