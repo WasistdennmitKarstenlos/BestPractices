@@ -164,6 +164,25 @@ def do_NOT(args, env):
         return 0
     return 1
 
+
+# do_until() is like a normal while loop, but the condition is checked after the body is executed and not before
+def do_until(args, envs):
+    assert len(args) == 2   #conditon and body
+    condition = args[0]     #bolean expression
+    body = args[1]          #list of operations
+
+    # execute body until condition is True
+    while True:
+        do(body, envs)
+
+        # check condition output after body execution, if true break
+        result = do(condition, envs)
+        if result == 1:
+            break
+
+    return None
+
+
 # Set 
 def do_set_create(args, env):
     assert len(args) == 0
@@ -197,23 +216,6 @@ def do_set_size(args, env):
     assert len(args) == 1
     mySet = do(args[0], env)
     return len(mySet)
-
-# do_until() is like a normal while loop, but the condition is checked after the body is executed and not before
-def do_until(args, envs):
-    assert len(args) == 2   #conditon and body
-    condition = args[0]     #bolean expression
-    body = args[1]          #list of operations
-
-    # execute body until condition is True
-    while True:
-        do(body, envs)
-
-        # check condition output after body execution, if true break
-        result = do(condition, envs)
-        if result == 1:
-            break
-
-    return None
 
 
 def do_create_array(args, envs):
