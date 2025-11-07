@@ -3,6 +3,7 @@
 import sys
 import json
 import pprint
+import time
 
 env = dict()
 
@@ -332,8 +333,10 @@ def do_filter(args, envs):
 
 
 def do_print(args, env):
+    trace_input("print")
     args = [do(a, env) for a in args]
     print(*args)
+    trace_func_exit("print")
     return None
 
 
@@ -349,6 +352,9 @@ def do_func(args, env):
 def do_call(args, envs):
     assert len(args) >= 1
     assert isinstance(args[0], str)
+    # Tracing
+    trace_input(args[0])
+
     name_func = args[0]  # same
     values = [do(a, envs) for a in args[1:]]  # [3]
 
@@ -367,6 +373,9 @@ def do_call(args, envs):
     envs.append(local_env)
     result = do(body, envs)  # ["get","num"]
     envs.pop()
+
+    # Tracing
+    trace_func_exit(args[0])
 
     return result
 
@@ -405,13 +414,83 @@ def do(program, envs):  # ["addieren",1,2]
     return program
 
 
+# Step 4 : Trace feature
+# 1. Added Trace_on variable to check if tracing is enabled
+# 2. Added Trace_inputs list to store tracing information
+# 3. Created trace_input and trace_func_exit functions to log tracing information
+# 4. Adjusted do_call to call trace_input and trace_func_exit
+# 5. Adjusted do_print() to call trace_input and trace_func_exit
+# 6. print_trace() function to print the trace in a structured format.
+# 7. main() adjusting to call tracing function if --trace is provided in command line arguments.
+
+Trace_on = "--trace" in sys.argv
+Trace_inputs = []
+def trace_input(name):
+    if Trace_on:
+        Trace_inputs.append((name, "enter", time.perf_counter()))
+
+def trace_func_exit(name):
+    if Trace_on:
+        Trace_inputs.append((name, "exit", time.perf_counter()))
+
+
+def print_trace():
+    if not Trace_on:
+        return
+
+    print("\nmain")
+
+    durations = {}
+    # stack to keep track of depth of function calls
+    stack = []
+
+    # first pass to calculate durations
+    for name, event, timestamp in Trace_inputs:
+        if event == "enter":
+            stack.append((name, timestamp))
+
+        elif event == "exit":
+            if len(stack) != 0:
+                func_name, start_time = stack.pop()
+                duration = (timestamp - start_time) * 1000
+                durations[(func_name, start_time)] = duration
+
+    # second pass to print trace with durations
+    stack = []
+    for name, event, timestamp in Trace_inputs:
+        if event == "enter":
+            depth = len(stack)
+
+            if depth == 0:
+                beginning = "+-- "
+            else:
+                beginning = "|   " * depth + "+-- "
+
+            # Get duration
+            duration = durations.get((name, timestamp),0)
+
+            print(f"{beginning}{name} ({duration:.2f}ms)")
+            stack.append(name)
+
+        elif event == "exit":
+            if len(stack) != 0:
+                stack.pop()
+
 
 def main():
-    filename = sys.argv[1]
+
+    if sys.argv[1] == "--trace":
+        filename = sys.argv[2]
+    else:
+        filename = sys.argv[1]
+
     with open(filename, 'r') as f:
         program = json.load(f)
         envs = [dict()]
         result = do(program, envs)
+
+    print_trace()
+
     print(">>>", result)
     pprint.pprint(envs)
 
