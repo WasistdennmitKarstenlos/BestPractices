@@ -10,6 +10,7 @@
   ["set", "bool_n1", ["NOT", 1]],
   ["set", "bool_n2", ["NOT", 0]],
 
+  
   ["set", "ari_m", ["multiplizieren", 4, 4]],
   ["set", "ari_d", ["dividieren", 64, 4]],
   ["set", "ari_p", ["potenz", 2, 4]],
@@ -33,6 +34,7 @@
   ["set", "comp_neq1", ["notEqual", 2, 1]],
   ["set", "comp_neq2", ["notEqual", 1, 1]],
 
+  ["print", "=== Boolean Operations ==="],
   ["print", ["get", "bool_a1"]],
   ["print", ["get", "bool_a2"]],
   ["print", ["get", "bool_a3"]],
@@ -44,12 +46,14 @@
   ["print", ["get", "bool_n1"]],
   ["print", ["get", "bool_n2"]],
 
+  ["print", "=== Arithmetic Operations ==="],
   ["print", ["get", "ari_m"]],
   ["print", ["get", "ari_d"]],
   ["print", ["get", "ari_p"]],
   ["print", ["get", "ari_mo"]],
   ["print", ["get", "ari_mixed"]],
 
+  ["print", "=== Comparison Operations ==="],
   ["print", ["get", "comp_lt1"]],
   ["print", ["get", "comp_lt2"]],
   ["print", ["get", "comp_lt3"]],
@@ -67,6 +71,7 @@
   ["print", ["get", "comp_neq1"]],
   ["print", ["get", "comp_neq2"]],
 
+  ["print", "=== Loop support ==="],
   ["set", "until_c", 0],
   ["until",
     ["OR", ["get", "until_c"], 1],
