@@ -74,7 +74,7 @@
   ["print", "=== Loop support ==="],
   ["set", "until_c", 0],
   ["until",
-    ["OR", ["get", "until_c"], 1],
+    ["equal", ["get", "until_c"], 3],
     ["seq",
       ["print", ["get", "until_c"]],
       ["set", "until_c", ["addieren", ["get", "until_c"], 1]]
