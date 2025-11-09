@@ -22,15 +22,23 @@
   ["print", ["size_array", ["get", "B"]]],
   ["print", ["size_array", ["get", "C"]]],
 
+  ["print", "=== Sets ==="],
   ["set", "set1", ["set_create"]],
-  ["print", ["get", "set1"]],
-  ["set", "set1", ["set_insert", ["get", "set1"], 2,4,5]],
-  ["print", ["get", "set1"]],
-  ["print", ["set_exists", ["get", "set1"], 2]],
-  ["print", ["set_size", ["get", "set1"]]],
-
   ["set", "set2", ["set_create"]],
+
+  ["print", ["get", "set1"]],
+  ["print", ["get", "set2"]],
+
+  ["set", "set1", ["set_insert", ["get", "set1"], 2,4,5,12,15]],
   ["set", "set2", ["set_insert", ["get", "set2"], 2,6,7]],
+
+  ["print", ["get", "set1"]],
+  ["print", ["get", "set2"]],
+
+  ["print", ["set_exists", ["get", "set1"], 2]],
+  ["print", ["set_exists", ["get", "set1"], 8]],
+
+  ["set", "set2", ["set_insert", ["get", "set2"], 2]],
   ["print", ["get", "set2"]],
 
   ["set", "set3", ["set_merge", ["get", "set1"], ["get", "set2"]]],
