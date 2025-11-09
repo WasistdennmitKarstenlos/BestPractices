@@ -1,20 +1,26 @@
 ["seq",
+  ["print", "=== Arrays ==="],
   ["set", "A", ["create_array", 5]],
   ["set", "B", ["create_array", 2]],
+
   ["print", ["get","A"]],
   ["print", ["get","B"]],
+
+  ["set_array", ["get","A"], 2, 10],
   ["set_array", ["get","B"], 0, 1],
   ["set_array", ["get","B"], 1, 2],
-  ["set_array", ["get","A"], 2, 10],
+
   ["print", ["get","A"]],
   ["print", ["get","B"]],
+
   ["concatenate", "C", ["get", "A"], ["get", "B"]],
   ["print", ["get","A"]],
   ["print", ["get","B"]],
   ["print", ["get","C"]],
+
   ["print", ["size_array", ["get", "A"]]],
   ["print", ["size_array", ["get", "B"]]],
-  ["print", ["size_array", ["get", "C"]]]
+  ["print", ["size_array", ["get", "C"]]],
 
   ["set", "set1", ["set_create"]],
   ["print", ["get", "set1"]],
