@@ -71,7 +71,7 @@
   ["print", ["get", "comp_neq1"]],
   ["print", ["get", "comp_neq2"]],
 
-  ["print", "=== Loop support ==="],
+  ["print", "=== Loop support - Simple Counter ==="],
   ["set", "until_c", 0],
   ["until",
     ["equal", ["get", "until_c"], 3],
@@ -80,12 +80,15 @@
       ["set", "until_c", ["addieren", ["get", "until_c"], 1]]
     ]
   ],
+
+  ["print", "=== Loop support - Algo 2.29 ==="],
   ["set", "n_algo229", 11],
   ["until",
     ["lessThan", ["get", "n_algo229"], 2],
     ["set", "n_algo229", ["subtrahieren", ["get", "n_algo229"], 2]]
   ],
   ["print", ["get", "n_algo229"]],
+
   ["print", "=== Loop support - Algo 2.31 ==="],
   ["set", "n_algo231", 4],
   ["set", "i_algo231", 0],
@@ -98,6 +101,8 @@
     ]
   ],
   ["print", ["get", "s_algo231"]],
+
+  ["print", "=== Loop support - Algo LCM ==="],
   ["set", "x_algo_LCM", 1],
   ["until",
     ["AND",
