@@ -34,5 +34,11 @@
   ["print", ["get", "set2"]],
 
   ["set", "set3", ["set_merge", ["get", "set1"], ["get", "set2"]]],
+  ["print", ["get", "set1"]],
+  ["print", ["get", "set2"]],
   ["print", ["get", "set3"]],
+
+  ["print", ["set_size", ["get", "set1"]]],
+  ["print", ["set_size", ["get", "set2"]]],
+  ["print", ["set_size", ["get", "set3"]]]
 ]

@@ -200,16 +200,14 @@ def do_set_exists(args, env):
     assert len(args) == 2
     mySet = do(args[0], env)
     value = do(args[1], env)
-    return 1 if value in mySet else False
+    return 1 if value in mySet else 0
 
 def do_set_merge(args, env):
     assert len(args) == 2
     set1 = do(args[0], env)
     set2 = do(args[1], env)
-    
-    for e in set2:
-        set1.add(e)
-    return set1
+    set3 = set1.union(set2)
+    return set3
 
 
 def do_set_size(args, env):
@@ -217,7 +215,7 @@ def do_set_size(args, env):
     mySet = do(args[0], env)
     return len(mySet)
 
-
+# Array
 def do_create_array(args, envs):
     assert len(args) == 1
     length = do(args[0],envs)
