@@ -74,37 +74,37 @@ def do_lessThan(args, envs):
     assert len(args) == 2 
     left = do(args[0],envs) 
     right = do(args[1],envs) 
-    return True if left < right else False
+    return 1 if left < right else 0
 
 def do_greaterThan(args, envs): 
     assert len(args) == 2 
     left = do(args[0],envs)
     right = do(args[1],envs)
-    return True if left > right else False
+    return 1 if left > right else 0
 
 def do_lessThanEqual(args, envs): 
     assert len(args) == 2 
     left = do(args[0],envs) 
     right = do(args[1],envs) 
-    return True if left <= right else False
+    return 1 if left <= right else 0
 
 def do_greaterThanEqual(args, envs): 
     assert len(args) == 2 
     left = do(args[0],envs) 
     right = do(args[1],envs) 
-    return True if left >= right else False
+    return 1 if left >= right else 0
 
 def do_equal(args, envs): 
     assert len(args) == 2 
     left = do(args[0],envs) 
     right = do(args[1],envs) 
-    return True if left == right else False
+    return 1 if left == right else 0
 
 def do_notEqual(args, envs): 
     assert len(args) == 2 
     left = do(args[0],envs) 
     right = do(args[1],envs) 
-    return True if left != right else False
+    return 1 if left != right else 0
 
 
 def do_multiplizieren(args, envs): 
@@ -200,7 +200,7 @@ def do_set_exists(args, env):
     assert len(args) == 2
     mySet = do(args[0], env)
     value = do(args[1], env)
-    return True if value in mySet else False
+    return 1 if value in mySet else False
 
 def do_set_merge(args, env):
     assert len(args) == 2
