@@ -1,18 +1,52 @@
 ["seq",
+  ["print", "=== Arrays ==="],
   ["set", "A", ["create_array", 5]],
   ["set", "B", ["create_array", 2]],
+
   ["print", ["get","A"]],
   ["print", ["get","B"]],
+
+  ["set_array", ["get","A"], 2, 10],
   ["set_array", ["get","B"], 0, 1],
   ["set_array", ["get","B"], 1, 2],
-  ["set_array", ["get","A"], 2, 10],
+
   ["print", ["get","A"]],
   ["print", ["get","B"]],
+
   ["concatenate", "C", ["get", "A"], ["get", "B"]],
   ["print", ["get","A"]],
   ["print", ["get","B"]],
   ["print", ["get","C"]],
+
   ["print", ["size_array", ["get", "A"]]],
   ["print", ["size_array", ["get", "B"]]],
-  ["print", ["size_array", ["get", "C"]]]
+  ["print", ["size_array", ["get", "C"]]],
+
+  ["print", "=== Sets ==="],
+  ["set", "set1", ["set_create"]],
+  ["set", "set2", ["set_create"]],
+
+  ["print", ["get", "set1"]],
+  ["print", ["get", "set2"]],
+
+  ["set", "set1", ["set_insert", ["get", "set1"], 2,4,5,12,15]],
+  ["set", "set2", ["set_insert", ["get", "set2"], 2,6,7]],
+
+  ["print", ["get", "set1"]],
+  ["print", ["get", "set2"]],
+
+  ["print", ["set_exists", ["get", "set1"], 2]],
+  ["print", ["set_exists", ["get", "set1"], 8]],
+
+  ["set", "set2", ["set_insert", ["get", "set2"], 2]],
+  ["print", ["get", "set2"]],
+
+  ["set", "set3", ["set_merge", ["get", "set1"], ["get", "set2"]]],
+  ["print", ["get", "set1"]],
+  ["print", ["get", "set2"]],
+  ["print", ["get", "set3"]],
+
+  ["print", ["set_size", ["get", "set1"]]],
+  ["print", ["set_size", ["get", "set2"]]],
+  ["print", ["set_size", ["get", "set3"]]]
 ]

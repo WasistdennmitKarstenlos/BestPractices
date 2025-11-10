@@ -1,20 +1,26 @@
 ["seq",
+  ["print", "=== Map ==="],
   ["set", "square", ["func", ["x"], ["multiplizieren", ["get", "x"], ["get", "x"]]]],
   ["set", "A", [1, 2, 3, 4]],
+  ["print", ["get", "A"]],
   ["set", "A", ["map", ["get", "A"], "square"]],
   ["print", ["get", "A"]],
 
+  ["print", "=== Reduce ==="],
   ["set", "add", ["func", ["a", "b"], ["addieren", ["get", "a"], ["get", "b"]]]],
   ["set", "C", [1, 2, 3, 4]],
+  ["print", ["get", "C"]],
   ["set", "C", ["reduce", ["get", "C"], "add"]],
   ["print", ["get", "C"]],
 
+  ["print", "=== Filter ==="],
   ["set", "larger_ten_func", ["func", ["n"], ["greaterThan", ["get", "n"], 10]]],
   ["set", "A", ["create_array", 4]],
   ["set_array", ["get","A"], 0, 12],
   ["set_array", ["get","A"], 1, 8],
   ["set_array", ["get","A"], 2, 10],
   ["set_array", ["get","A"], 3, 80],
+  ["print", ["get", "A"]],
   ["set", "B", ["filter", ["get", "A"], "larger_ten_func"]],
   ["print", ["get", "B"]]
 ]
