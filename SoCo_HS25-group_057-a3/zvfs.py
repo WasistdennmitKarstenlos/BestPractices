@@ -1,5 +1,7 @@
 import struct
 import sys
+import os
+
 
 def produce_empty_filesystem(filename):
     magic = b'ZVFSDSK1'       # 8 bytes
@@ -38,9 +40,35 @@ def produce_empty_filesystem(filename):
         f.write(header)
         f.write(b'\x00' * (32 * entry_size))  # file bigness filesystem1.zvfs -> 64 + 32 * 64 = 2112 bytes
 
-
-
     print(f'Empty Filesystem "{filename}" created.')
+
+
+def get_info_file(filename):
+    f = open(filename, 'rb')
+    header = f.read(64)
+    file_capacity = struct.unpack('H', header[14:16])[0]  # [0] because returns tuple
+
+    files_present = 0
+    files_deleted = 0
+    f.seek(64)  # goes to byte 64
+
+    for i in range(file_capacity):
+        file_entry = f.read(64)
+        name = file_entry[0:32].split(b'\x00')[0]  #takes first 32 bytes and if name shorter cuts out zeros
+        flag_deleted = file_entry[41]
+        if flag_deleted == 1:
+            files_deleted += 1
+        elif name != b'':
+            files_present += 1
+    f.close()
+
+    size = os.path.getsize(filename)
+    print("File name:", filename)
+    print("Present files:", files_present)
+    print("Free slots:", file_capacity - files_present - files_deleted)
+    print("Deleted files:", files_deleted)
+    print("Total file size:", size, "bytes")
+
 
 # To read binary file (Not in PDF/Project!)
 def read_first150_bytes(filename):
@@ -61,5 +89,9 @@ if __name__ == "__main__":
     # Not in Project! To read binary file with python zvfs.py show filesystem1.zvfs
     elif command == 'showme':
         read_first150_bytes(filename)
+
+    elif command == 'gifs':
+        get_info_file(filename)
+
 
 
