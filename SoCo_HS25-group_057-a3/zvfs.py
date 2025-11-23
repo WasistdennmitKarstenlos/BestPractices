@@ -89,11 +89,13 @@ def add_file_to_fs(fs_filename, real_filename):
         next_free_offset = struct.unpack('I', header[28:32])[0]
 
         # search for free entry
+        # Find free file entry
         i = 0
         f.seek(64)
         while i < file_capacity:
-            entry = f.read(32)
+            entry = f.read(entry_size)
             if entry == b'\x00' * 32:
+            if entry == b'\x00' * entry_size:
                 free_entry = 64 + i * entry_size
                 break
             i += 1
@@ -101,15 +103,15 @@ def add_file_to_fs(fs_filename, real_filename):
             print("No free entry found!")
             return
 
-        # Write entry
+        # Write file entry
         f.seek(free_entry)
         f.write(name)
         f.write(struct.pack('I', next_free_offset))
         f.write(struct.pack('I', len(data)))
         f.write(b'\x00' * (entry_size - 32 - 4 - 4))
 
-        # add Data at the end
-        f.seek(0, 2)      # Jump to the end of the file
+        # Write file data at the end
+        f.seek(0, 2)      # Jump to end of file
         f.write(data)
 
         # Header: file_count and next_free_offset update
