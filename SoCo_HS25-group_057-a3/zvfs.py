@@ -124,6 +124,49 @@ def add_file_to_fs(fs_filename, real_filename):
 
     print(f"Added {real_filename} to {fs_filename}")
 
+def get_file_from_fs(fs_filename, find_filename):
+    
+    with open(fs_filename, 'r+b') as f:
+        header = f.read(64)
+        file_count = struct.unpack('H', header[12:14])[0]
+        entry_size = struct.unpack('H', header[16:18])[0]
+        
+        # Find file if exists
+        i = 0
+        f.seek(64)
+        
+        while i < file_count:
+            entry = f.read(entry_size)
+            cur_filename = entry[0:32].split(b'\x00')[0].decode()
+            
+            print('File: ', i)
+            print(cur_filename[0:len(find_filename)])
+            
+            
+            if(cur_filename == find_filename):
+                # File exists
+                print('Found file at pos: ', i)
+                break
+            
+            i += 1
+        else:
+            print("File not found!")
+            return
+        
+        # Get storage position
+        cur_file_data_start = struct.unpack('I', entry[32:36])[0]
+        cur_file_data_length = struct.unpack('I', entry[36:40])[0]
+        
+        # Extract Data
+        f.seek(cur_file_data_start)
+        file_data = f.read(cur_file_data_length)
+    
+        
+        with open(cur_filename, 'wb') as out:
+            out.write(file_data)
+            
+        print(f"Extracted {cur_filename} to your disk.")
+    
 
 # To read binary file (Not in PDF/Project!)
 def read_first150_bytes(filename):
@@ -152,3 +195,6 @@ if __name__ == "__main__":
 
     elif command == 'addfs':
         add_file_to_fs(fs_filename, real_filename)
+        
+    elif command == 'getfs':
+        get_file_from_fs(fs_filename, real_filename)
