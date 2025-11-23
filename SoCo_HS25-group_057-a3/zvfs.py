@@ -139,13 +139,8 @@ def get_file_from_fs(fs_filename, find_filename):
             entry = f.read(entry_size)
             cur_filename = entry[0:32].split(b'\x00')[0].decode()
             
-            print('File: ', i)
-            print(cur_filename[0:len(find_filename)])
-            
-            
             if(cur_filename == find_filename):
                 # File exists
-                print('Found file at pos: ', i)
                 break
             
             i += 1
