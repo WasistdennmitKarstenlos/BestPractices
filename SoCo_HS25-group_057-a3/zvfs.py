@@ -79,7 +79,7 @@ def add_file_to_fs(fs_filename, real_filename):
     if len(name) < 32:
         name = name + b'\x00' * (32 - len(name))
     else:
-        name = name[:32]
+        name = name[:31] + b'\x00'
 
     with open(fs_filename, 'r+b') as f:
         header = f.read(64)
