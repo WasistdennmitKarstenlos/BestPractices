@@ -70,6 +70,59 @@ def get_info_file(filename):
     print("Total file size:", size, "bytes")
 
 
+def add_file_to_fs(fs_filename, real_filename):
+    with open(real_filename, 'rb') as t:
+        data = t.read()
+
+    # Adjust name length to 32 bytes
+    name = os.path.basename(real_filename).encode()
+    if len(name) < 32:
+        name = name + b'\x00' * (32 - len(name))
+    else:
+        name = name[:32]
+
+    with open(fs_filename, 'r+b') as f:
+        header = f.read(64)
+        file_count = struct.unpack('H', header[12:14])[0]
+        file_capacity = struct.unpack('H', header[14:16])[0]
+        entry_size = struct.unpack('H', header[16:18])[0]
+        next_free_offset = struct.unpack('I', header[28:32])[0]
+
+        # search for free entry
+        i = 0
+        f.seek(64)
+        while i < file_capacity:
+            entry = f.read(32)
+            if entry == b'\x00' * 32:
+                free_entry = 64 + i * entry_size
+                break
+            i += 1
+        else:
+            print("No free entry found!")
+            return
+
+        # Write entry
+        f.seek(free_entry)
+        f.write(name)
+        f.write(struct.pack('I', next_free_offset))
+        f.write(struct.pack('I', len(data)))
+        f.write(b'\x00' * (entry_size - 32 - 4 - 4))
+
+        # add Data at the end
+        f.seek(0, 2)      # Jump to the end of the file
+        f.write(data)
+
+        # Header: file_count and next_free_offset update
+        file_count += 1
+        next_free = f.tell()    # f.tell() captures postion right now, wich is at the end of file
+        f.seek(12)
+        f.write(struct.pack('H', file_count))
+        f.seek(28)
+        f.write(struct.pack('I', next_free))
+
+    print(f"Added {real_filename} to {fs_filename}")
+
+
 # To read binary file (Not in PDF/Project!)
 def read_first150_bytes(filename):
     with open(filename, 'rb') as f:
@@ -80,18 +133,20 @@ def read_first150_bytes(filename):
 
 if __name__ == "__main__":
     command = sys.argv[1]
-    filename = sys.argv[2]
+    fs_filename = sys.argv[2]
+    if len(sys.argv) > 3:
+        real_filename = sys.argv[3]
 
     # python zvfs.py mkfs filesystem1.zvfs
     if command == 'mkfs':
-        produce_empty_filesystem(filename)
+        produce_empty_filesystem(fs_filename)
 
     # Not in Project! To read binary file with python zvfs.py show filesystem1.zvfs
     elif command == 'showme':
-        read_first150_bytes(filename)
+        read_first150_bytes(fs_filename)
 
     elif command == 'gifs':
-        get_info_file(filename)
+        get_info_file(fs_filename)
 
-
-
+    elif command == 'addfs':
+        add_file_to_fs(fs_filename, real_filename)
