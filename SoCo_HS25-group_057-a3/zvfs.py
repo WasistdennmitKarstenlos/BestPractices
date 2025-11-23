@@ -2,7 +2,7 @@ import struct
 import sys
 import os
 
-
+# Creates an emtpy filesystem 
 def produce_empty_filesystem(filename):
     magic = b'ZVFSDSK1'       # 8 bytes
     version = 1               # 1 byte etc.
@@ -42,7 +42,7 @@ def produce_empty_filesystem(filename):
 
     print(f'Empty Filesystem "{filename}" created.')
 
-
+# Gets information for a specified file sytem
 def get_info_file(filename):
     f = open(filename, 'rb')
     header = f.read(64)
@@ -69,7 +69,7 @@ def get_info_file(filename):
     print("Deleted files:", files_deleted)
     print("Total file size:", size, "bytes")
 
-
+# Adds a file from your disk to the filesystem
 def add_file_to_fs(fs_filename, real_filename):
     with open(real_filename, 'rb') as t:
         data = t.read()
@@ -79,7 +79,7 @@ def add_file_to_fs(fs_filename, real_filename):
     if len(name) < 32:
         name = name + b'\x00' * (32 - len(name))
     else:
-        name = name[:32]
+        name = name[:31] + b'\x00'
 
     with open(fs_filename, 'r+b') as f:
         header = f.read(64)
@@ -87,13 +87,18 @@ def add_file_to_fs(fs_filename, real_filename):
         file_capacity = struct.unpack('H', header[14:16])[0]
         entry_size = struct.unpack('H', header[16:18])[0]
         next_free_offset = struct.unpack('I', header[28:32])[0]
+        
+        found, _, _ = find_file_entry (f, entry_size, file_count, real_filename)
+        if found:
+            print(f"File {real_filename} already exists in filesystem! Please choose another name.")
+            return
 
-        # search for free entry
+        # Find free file entry
         i = 0
         f.seek(64)
         while i < file_capacity:
-            entry = f.read(32)
-            if entry == b'\x00' * 32:
+            entry = f.read(entry_size)
+            if entry == b'\x00' * entry_size:
                 free_entry = 64 + i * entry_size
                 break
             i += 1
@@ -101,15 +106,15 @@ def add_file_to_fs(fs_filename, real_filename):
             print("No free entry found!")
             return
 
-        # Write entry
+        # Write file entry
         f.seek(free_entry)
         f.write(name)
         f.write(struct.pack('I', next_free_offset))
         f.write(struct.pack('I', len(data)))
         f.write(b'\x00' * (entry_size - 32 - 4 - 4))
 
-        # add Data at the end
-        f.seek(0, 2)      # Jump to the end of the file
+        # Write file data at the end
+        f.seek(0, 2)      # Jump to end of file
         f.write(data)
 
         # Header: file_count and next_free_offset update
@@ -122,6 +127,52 @@ def add_file_to_fs(fs_filename, real_filename):
 
     print(f"Added {real_filename} to {fs_filename}")
 
+# Extracts a file from the filesystem to your disk.
+def get_file_from_fs(fs_filename, find_filename):
+    with open(fs_filename, 'rb') as f:
+        header = f.read(64)
+        file_count = struct.unpack('H', header[12:14])[0]
+        entry_size = struct.unpack('H', header[16:18])[0]
+        
+        # Find file if exists
+        found, entry_index, entry = find_file_entry(f, entry_size, file_count, find_filename)
+
+        if not found:
+            print("File not Found")
+            return
+        
+        cur_filename = entry[0:32].split(b'\x00')[0].decode()
+        
+        # # Get data position
+        cur_file_data_start = struct.unpack('I', entry[32:36])[0]
+        cur_file_data_length = struct.unpack('I', entry[36:40])[0]
+        
+        # Extract Data
+        f.seek(cur_file_data_start)
+        file_data = f.read(cur_file_data_length)
+    
+        
+        with open(cur_filename, 'wb') as out:
+            out.write(file_data)
+            
+        print(f"Extracted {cur_filename} to your disk.")
+    
+# Utility function that returns a file_entry for a given find_filename if it exists in the file system.
+def find_file_entry(f, entry_size, file_count, find_filename):
+        i = 0
+        f.seek(64)
+        
+        for i in range(file_count):
+            entry = f.read(entry_size)
+            cur_filename = entry[0:32].split(b'\x00')[0].decode()
+            is_deleted = entry[41] == 1
+            
+            if cur_filename == find_filename and not is_deleted:
+                # File exists
+                return (True, i, entry)
+        else:
+            return (False, -1, None)
+        
 
 # To read binary file (Not in PDF/Project!)
 def read_first150_bytes(filename):
@@ -150,3 +201,6 @@ if __name__ == "__main__":
 
     elif command == 'addfs':
         add_file_to_fs(fs_filename, real_filename)
+        
+    elif command == 'getfs':
+        get_file_from_fs(fs_filename, real_filename)
