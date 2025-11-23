@@ -143,7 +143,6 @@ def get_file_from_fs(fs_filename, find_filename):
             print("File not Found")
             return
         
-        entry = f.read(entry_size)  
         cur_filename = entry[0:32].split(b'\x00')[0].decode()
         
         print(cur_filename)
