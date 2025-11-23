@@ -125,30 +125,24 @@ def add_file_to_fs(fs_filename, real_filename):
     print(f"Added {real_filename} to {fs_filename}")
 
 def get_file_from_fs(fs_filename, find_filename):
-    
-    with open(fs_filename, 'r+b') as f:
+    with open(fs_filename, 'rb') as f:
         header = f.read(64)
         file_count = struct.unpack('H', header[12:14])[0]
         entry_size = struct.unpack('H', header[16:18])[0]
         
         # Find file if exists
-        i = 0
-        f.seek(64)
-        
-        while i < file_count:
-            entry = f.read(entry_size)
-            cur_filename = entry[0:32].split(b'\x00')[0].decode()
-            
-            if(cur_filename == find_filename):
-                # File exists
-                break
-            
-            i += 1
-        else:
-            print("File not found!")
+        found, entry_index, entry = find_file_entry(f, entry_size, file_count, find_filename)
+
+        if not found:
+            print("File not Found")
             return
         
-        # Get storage position
+        entry = f.read(entry_size)  
+        cur_filename = entry[0:32].split(b'\x00')[0].decode()
+        
+        print(cur_filename)
+
+        # # Get data position
         cur_file_data_start = struct.unpack('I', entry[32:36])[0]
         cur_file_data_length = struct.unpack('I', entry[36:40])[0]
         
@@ -162,6 +156,20 @@ def get_file_from_fs(fs_filename, find_filename):
             
         print(f"Extracted {cur_filename} to your disk.")
     
+def find_file_entry(f, entry_size, file_count, find_filename):
+        i = 0
+        f.seek(64)
+        
+        for i in range(file_count):
+            entry = f.read(entry_size)
+            cur_filename = entry[0:32].split(b'\x00')[0].decode()
+            
+            if(cur_filename == find_filename):
+                # File exists
+                return (True, i, entry)
+        else:
+            return (False, -1, None)
+        
 
 # To read binary file (Not in PDF/Project!)
 def read_first150_bytes(filename):
