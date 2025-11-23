@@ -168,8 +168,9 @@ def find_file_entry(f, entry_size, file_count, find_filename):
         for i in range(file_count):
             entry = f.read(entry_size)
             cur_filename = entry[0:32].split(b'\x00')[0].decode()
+            is_deleted = entry[41] == 1
             
-            if(cur_filename == find_filename):
+            if cur_filename == find_filename and not is_deleted:
                 # File exists
                 return (True, i, entry)
         else:
