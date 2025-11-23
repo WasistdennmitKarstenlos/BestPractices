@@ -2,7 +2,7 @@ import struct
 import sys
 import os
 
-
+# Creates an emtpy filesystem 
 def produce_empty_filesystem(filename):
     magic = b'ZVFSDSK1'       # 8 bytes
     version = 1               # 1 byte etc.
@@ -42,7 +42,7 @@ def produce_empty_filesystem(filename):
 
     print(f'Empty Filesystem "{filename}" created.')
 
-
+# Gets information for a specified file sytem
 def get_info_file(filename):
     f = open(filename, 'rb')
     header = f.read(64)
@@ -69,7 +69,7 @@ def get_info_file(filename):
     print("Deleted files:", files_deleted)
     print("Total file size:", size, "bytes")
 
-
+# Adds a file from your disk to the filesystem
 def add_file_to_fs(fs_filename, real_filename):
     with open(real_filename, 'rb') as t:
         data = t.read()
@@ -130,6 +130,7 @@ def add_file_to_fs(fs_filename, real_filename):
 
     print(f"Added {real_filename} to {fs_filename}")
 
+# Extracts a file from the filesystem to your disk.
 def get_file_from_fs(fs_filename, find_filename):
     with open(fs_filename, 'rb') as f:
         header = f.read(64)
@@ -145,8 +146,6 @@ def get_file_from_fs(fs_filename, find_filename):
         
         cur_filename = entry[0:32].split(b'\x00')[0].decode()
         
-        print(cur_filename)
-
         # # Get data position
         cur_file_data_start = struct.unpack('I', entry[32:36])[0]
         cur_file_data_length = struct.unpack('I', entry[36:40])[0]
@@ -161,6 +160,7 @@ def get_file_from_fs(fs_filename, find_filename):
             
         print(f"Extracted {cur_filename} to your disk.")
     
+# Utility function that returns a file_entry for a given find_filename if it exists in the file system.
 def find_file_entry(f, entry_size, file_count, find_filename):
         i = 0
         f.seek(64)
