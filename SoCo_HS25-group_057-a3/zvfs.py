@@ -156,6 +156,27 @@ def get_file_from_fs(fs_filename, find_filename):
             out.write(file_data)
             
         print(f"Extracted {cur_filename} to your disk.")
+        
+# Removes a file from the filesystem.
+def remove_file_from_fs(fs_filename, delete_filename):
+    with open(fs_filename, 'r+b') as f:
+        header = f.read(64)
+        file_count = struct.unpack('H', header[12:14])[0]
+        entry_size = struct.unpack('H', header[16:18])[0]
+        
+        # Find file if exists
+        found, entry_index, entry = find_file_entry(f, entry_size, file_count, delete_filename)
+
+        if not found:
+            print("File not Found")
+            return
+        
+        print(64 + entry_index * 64 + 41)
+        # Set flag to 1 
+        f.seek(64 + entry_index * 64 + 41)
+        f.write(struct.pack('B', 1))
+            
+        print(f"Deleted {delete_filename} from your filesystem.")
     
 # Utility function that returns a file_entry for a given find_filename if it exists in the file system.
 def find_file_entry(f, entry_size, file_count, find_filename):
@@ -204,3 +225,6 @@ if __name__ == "__main__":
         
     elif command == 'getfs':
         get_file_from_fs(fs_filename, real_filename)
+        
+    elif command == 'rmfs':
+        remove_file_from_fs(fs_filename, real_filename)
