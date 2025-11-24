@@ -196,13 +196,41 @@ def read_first150_bytes(filename):
             print(f'Byte {i}: {byte:02x}')  # Ausgabe in Hex
 
 def defragment_file_system(fs_filename):
-     with open(fs_filename, 'rb') as f:
+     with open(fs_filename, 'r+b') as f:
         header = f.read(64)
         file_count = struct.unpack('H', header[12:14])[0]
         entry_size = struct.unpack('H', header[16:18])[0]
         file_capacity = struct.unpack('H', header[14:16])[0]
         file_table_offset = struct.unpack('I', header[20:24])[0]
         data_start_offset = struct.unpack('I', header[24:28])[0]
+
+        i = 0
+        del_count = 0
+        active_files = []
+
+        while i < file_capacity:
+            f.seek(file_table_offset + i * entry_size)
+            entry = f.read(entry_size)
+
+            i += 1
+
+            file_name = entry[0:32].split(b'\x00')[0].decode()
+            if file_name == "":
+                continue
+
+            deleted_flag = entry[41]
+            if deleted_flag:
+                del_count += 1
+                continue
+
+            old_start_offset = struct.unpack('I', entry[32:36])[0]
+            length = struct.unpack('I', entry[36:40])[0]
+            active_files.append({"name": file_name, "old_start": old_start_offset, "length": length})
+
+
+
+
+
 
 
 def show_file(fs_filename, real_filename):
