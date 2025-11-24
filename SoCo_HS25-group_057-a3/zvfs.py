@@ -1,6 +1,7 @@
 import struct
 import sys
 import os
+import time
 
 # Creates an emtpy filesystem 
 def produce_empty_filesystem(filename):
@@ -111,7 +112,20 @@ def add_file_to_fs(fs_filename, real_filename):
         f.write(name)
         f.write(struct.pack('I', next_free_offset))
         f.write(struct.pack('I', len(data)))
-        f.write(b'\x00' * (entry_size - 32 - 4 - 4))
+
+        f.write(bytes([0]))        # type = 0
+        f.write(bytes([0]))        # flag = 0 not deleted
+        f.write(b'\x00\x00')       # reserved0
+
+        created_time = int(time.time())
+        f.write(struct.pack('Q', created_time))   #created
+
+        f.write(b'\x00' * 12)        # reserved1
+
+        # Padding with zeroes if rest is empty
+        rest = entry_size - 32 - 4 - 4 - 1 - 1 - 2 - 8 - 12
+        if rest > 0:
+            f.write(b'\x00' * rest)
 
         # Write file data at the end
         f.seek(0, 2)      # Jump to end of file
