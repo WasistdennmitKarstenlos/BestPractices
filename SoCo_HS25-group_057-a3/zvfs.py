@@ -218,3 +218,10 @@ if __name__ == "__main__":
         
     elif command == 'getfs':
         get_file_from_fs(fs_filename, real_filename)
+
+    elif command == 'dfrgfs':
+        defragment_file_system(fs_filename)
+
+    elif command == 'catfs':
+        show_file(fs_filename, real_filename)
+    
