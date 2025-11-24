@@ -196,6 +196,34 @@ def read_first150_bytes(filename):
             print(f'Byte {i}: {byte:02x}')  # Ausgabe in Hex
 
 
+def show_file(fs_filename, real_filename):
+     with open(fs_filename, 'rb') as f:
+        header = f.read(64)
+        file_count = struct.unpack('H', header[12:14])[0]
+        entry_size = struct.unpack('H', header[16:18])[0]
+        # Find file if exists
+        found, entry_index, entry = find_file_entry(f, entry_size, file_count, real_filename)
+
+        if not found:
+            print("File not Found")
+            return
+
+        # # Get data position
+        cur_file_data_start = struct.unpack('I', entry[32:36])[0]
+        cur_file_data_length = struct.unpack('I', entry[36:40])[0]
+
+        f.seek(cur_file_data_start)
+        file_data = f.read(cur_file_data_length)
+        
+        try:
+            text = file_data.decode('utf-8')
+            print(text)
+        
+        except UnicodeDecodeError: print('This file is binary and cannot be safely displayed.')
+
+
+
+
 if __name__ == "__main__":
     command = sys.argv[1]
     fs_filename = sys.argv[2]
