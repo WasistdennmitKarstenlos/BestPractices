@@ -199,6 +199,27 @@ def remove_file_from_fs(fs_filename, delete_filename):
         f.write(struct.pack('H', deleted_files + 1))
         
         print(f"Deleted {delete_filename} from your filesystem.")
+        
+def list_from_fs(fs_filename):
+    with open(fs_filename, 'r+b') as f:
+        header = f.read(64)
+        file_count = struct.unpack('H', header[12:14])[0]
+        entry_size = struct.unpack('H', header[16:18])[0]
+        
+        print(f"{'Filename':<32} {'Size (bytes)':<15} {'Created (Unix timestamp)'}")
+        print("-" * 80)  # Separator line
+        for i in range(file_count):
+            entry = f.read(entry_size)
+            is_deleted = entry[41] == 1
+            print('entry: ', entry, ' is_deleted: ', is_deleted)
+            
+            if not is_deleted:
+                cur_filename = entry[0:32].split(b'\x00')[0].decode()
+                file_size = struct.unpack('I', entry[36:40])[0]
+                creation_time = struct.unpack('Q', entry[44:52])[0]
+                print(f'{cur_filename:<32} {file_size:<15} {creation_time}')
+            
+
     
 # Utility function that returns a file_entry for a given find_filename if it exists in the file system.
 def find_file_entry(f, entry_size, file_count, find_filename):
@@ -250,3 +271,6 @@ if __name__ == "__main__":
         
     elif command == 'rmfs':
         remove_file_from_fs(fs_filename, real_filename)
+        
+    elif command == 'lsfs':
+        list_from_fs(fs_filename)
