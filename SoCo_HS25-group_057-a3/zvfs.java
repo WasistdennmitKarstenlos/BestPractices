@@ -4,6 +4,9 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.io.RandomAccessFile; 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.charset.StandardCharsets;
 
 
 public class zvfs {
@@ -108,6 +111,118 @@ public class zvfs {
 }
 
 
+    public static void addFileToFS(String fsFilename, String realFilename) throws IOException {
+    //Read content of the real file into a byte array
+        byte[] data = Files.readAllBytes(Paths.get(realFilename));
+
+        // Convert filename to bytes and adjust length to 32 bytes
+        byte[] name = new byte[32];
+        byte[] nameBytes = realFilename.getBytes(StandardCharsets.UTF_8);
+        for (int i = 0; i < 32; i++) {
+            if (i < nameBytes.length) {
+                name[i] = nameBytes[i];
+            } else {
+                name[i] = 0;     // adjust with zeros if shorter
+    }
+}
+
+        // Open fs in read write mode
+        RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
+
+        // Read the header
+        byte[] headerBytes = new byte[64];
+        f.readFully(headerBytes);
+        ByteBuffer header = ByteBuffer.wrap(headerBytes).order(ByteOrder.LITTLE_ENDIAN);
+
+        // Extract info from header
+        int fileCount = header.getShort(12) & 0xFFFF;
+        int fileCapacity = header.getShort(14) & 0xFFFF;
+        int entrySize = header.getShort(16) & 0xFFFF;
+        int nextFreeOffset = header.getInt(28);
+
+        // Search for a free entry in file table, 32 zeros
+        long freeEntryPos = -1;
+        for (int i = 0; i < fileCapacity; i++) {
+            long entryPos = 64L + i * entrySize;
+            f.seek(entryPos);
+            byte[] entryName = new byte[32];
+            f.readFully(entryName);
+
+            boolean isFree = true;
+            for (byte b : entryName) {
+                if (b != 0) {
+                    isFree = false;
+                    break;
+                }
+            }
+            if (isFree) {
+                freeEntryPos = entryPos;
+                break;
+            }
+        }
+
+        // If no free entry found print message
+        if (freeEntryPos == -1) {
+            System.out.println("No free file entry found in the filesystem!");
+            f.close();
+            return;
+        }
+
+        // Here the file entry action begins
+        // write name at free position
+        f.seek(freeEntryPos);
+        f.write(name);
+
+        //start
+        ByteBuffer buf = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN);
+        buf.putInt(nextFreeOffset);
+        f.write(buf.array());
+
+        // length
+        buf.clear();
+        buf.putInt(data.length);
+        f.write(buf.array());
+
+        f.write(new byte[] {0});     // type = 0
+        f.write(new byte[] {0});     // flag = 0 not deleted
+        f.write(new byte[] {0, 0});  // reserved0 
+
+        // created timestamp 8 Bytes, UNIX-time in seconds
+        long createdTime = System.currentTimeMillis() / 1000L;
+        ByteBuffer timeBuf = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN);
+        timeBuf.putLong(createdTime);
+        f.write(timeBuf.array());
+
+        // reserved1
+        f.write(new byte[12]);
+
+        f.write(new byte[entrySize - 32 - 4 - 4 - 1 - 1 - 2 - 8 - 12]);  // pad rest of entry with 0
+
+        // Append file data at end of fs file
+        f.seek(f.length());
+        f.write(data);
+
+        // Update filesystem header
+        fileCount++;
+        int newNextFreeOffset = (int) f.length();
+
+        buf = ByteBuffer.allocate(2).order(ByteOrder.LITTLE_ENDIAN);
+        buf.putShort((short) fileCount);
+        f.seek(12);                       // update file count
+        f.write(buf.array());
+
+        buf = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN);
+        buf.putInt(newNextFreeOffset);
+        f.seek(28);                       // update Next free offset
+        f.write(buf.array());
+
+        f.close();
+
+        // Inform that file was added
+        System.out.println("Added file \"" + realFilename + "\" to filesystem \"" + fsFilename + "\".");
+}
+
+
     public static void main(String[] args) throws IOException {
         if (args.length >= 2 && args[0].equals("mkfs")) {
             String filename = args[1];
@@ -115,11 +230,16 @@ public class zvfs {
         } else if (args.length >= 2 && args[0].equals("gifs")) {
             String filename = args[1];
             getInfoFile(filename);
+        } else if (args.length >= 3 && args[0].equals("addfs")) {
+            String fsFilename = args[1];
+            String realFilename = args[2];
+            addFileToFS(fsFilename, realFilename);
         }
         else {
         System.out.println("Usage:");
         System.out.println("  java zvfs mkfs <filename>");
         System.out.println("  java zvfs gifs <filename>");
+        System.out.println("  java zvfs addfs <filesystem> <datei>");
     }
     } 
 }
