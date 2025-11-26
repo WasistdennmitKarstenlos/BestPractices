@@ -232,6 +232,11 @@ def defragment_file_system(fs_filename):
 
 
 
+def align_to64(numb):
+    if numb % 64 == 0:
+        return numb
+    return numb + 64 - numb % 64
+
 
 def show_file(fs_filename, real_filename):
      with open(fs_filename, 'rb') as f:
