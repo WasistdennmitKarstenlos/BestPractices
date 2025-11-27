@@ -205,7 +205,6 @@ def defragment_file_system(fs_filename):
         data_start_offset = struct.unpack('I', header[24:28])[0]
 
         i = 0
-        del_count = 0
         active_files = []
 
         while i < file_capacity:
@@ -220,7 +219,6 @@ def defragment_file_system(fs_filename):
 
             deleted_flag = entry[41]
             if deleted_flag:
-                del_count += 1
                 continue
 
             old_start_offset = struct.unpack('I', entry[32:36])[0]
