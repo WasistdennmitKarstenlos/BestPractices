@@ -249,10 +249,56 @@ def defragment_file_system(fs_filename):
             flags = 1
             free_entry_offset = 0
         
+        f.seek(file_table_offset)
+
+        for file in active_files:
+            name = file["name"].encode()
+            if len(name) < 32:
+                name = name + b'\x00' * (32 - len(name))
+            else:
+                name = name[:31] + b'\x00'
+            f.write(name)
+            f.write(struct.pack('I', file["new_start"]))
+            f.write(struct.pack('I', file["length"]))
+            f.write(bytes([0]))  
+            f.write(bytes([0]))  
+            f.write(b'\x00\x00')
+            f.write(struct.pack('Q', file["time"]))
+            f.write(b'\x00' * 12)
+        f.write(b'\x00' * (entry_size * (file_capacity - len(active_files))))
+
+        for file in active_files:
+            f.seek(file['new_start'])
+            f.write(file['data'])
+        f.truncate(new_next_free_offset)
+
+        f.seek(9)
+        f.write(struct.pack('B', flags))
+        f.seek(12)
+        f.write(struct.pack('H', new_file_count))
+        f.seek(28)
+        f.write(struct.pack('I', new_next_free_offset))
+        f.write(struct.pack('I', free_entry_offset))
+        f.write(struct.pack('H', 0))
+
+        deleted_files = file_count - new_file_count
+        freed_bytes = old_total_data_end - new_next_free_offset
+        print(f'{deleted_files} have been deleted and a total of {freed_bytes} bytes have been freed.')
 
 
 
 
+
+
+
+
+
+
+
+
+
+        
+        
 
 
 def align_to64(numb):
