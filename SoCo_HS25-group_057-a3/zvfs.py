@@ -89,7 +89,7 @@ def add_file_to_fs(fs_filename, real_filename):
         entry_size = struct.unpack('H', header[16:18])[0]
         next_free_offset = struct.unpack('I', header[28:32])[0]
         
-        found, _, _ = find_file_entry (f, entry_size, file_count, real_filename)
+        found, _, _ = find_file_entry (f, entry_size, file_capacity, real_filename)
         if found:
             print(f"File {real_filename} already exists in filesystem! Please choose another name.")
             return
@@ -145,11 +145,11 @@ def add_file_to_fs(fs_filename, real_filename):
 def get_file_from_fs(fs_filename, find_filename):
     with open(fs_filename, 'rb') as f:
         header = f.read(64)
-        file_count = struct.unpack('H', header[12:14])[0]
+        file_capacity = struct.unpack('H', header[14:16])[0]
         entry_size = struct.unpack('H', header[16:18])[0]
         
         # Find file if exists
-        found, entry_index, entry = find_file_entry(f, entry_size, file_count, find_filename)
+        found, entry_index, entry = find_file_entry(f, entry_size, file_capacity, find_filename)
 
         if not found:
             print("File not Found")
@@ -176,11 +176,12 @@ def remove_file_from_fs(fs_filename, delete_filename):
     with open(fs_filename, 'r+b') as f:
         header = f.read(64)
         file_count = struct.unpack('H', header[12:14])[0]
+        file_capacity = struct.unpack('H', header[14:16])[0]
         entry_size = struct.unpack('H', header[16:18])[0]
         deleted_files = struct.unpack('H', header[36:38])[0]
         
         # Find file if exists
-        found, entry_index, entry = find_file_entry(f, entry_size, file_count, delete_filename)
+        found, entry_index, entry = find_file_entry(f, entry_size, file_capacity, delete_filename)
 
         if not found:
             print("File not Found")
@@ -199,13 +200,33 @@ def remove_file_from_fs(fs_filename, delete_filename):
         f.write(struct.pack('H', deleted_files + 1))
         
         print(f"Deleted {delete_filename} from your filesystem.")
+        
+def list_from_fs(fs_filename):
+    with open(fs_filename, 'r+b') as f:
+        header = f.read(64)
+        file_capacity = struct.unpack('H', header[14:16])[0]
+        entry_size = struct.unpack('H', header[16:18])[0]
+        
+        print(f"{'Filename':<32} {'Size (bytes)':<15} {'Created (Unix timestamp)'}")
+        print("-" * 80)  # Separator line
+        for i in range(file_capacity):
+            entry = f.read(entry_size)
+            is_deleted = entry[41] == 1
+            
+            if not is_deleted and not entry == b'\x00' * entry_size:
+                cur_filename = entry[0:32].split(b'\x00')[0].decode()
+                file_size = struct.unpack('I', entry[36:40])[0]
+                creation_time = struct.unpack('Q', entry[44:52])[0]
+                print(f'{cur_filename:<32} {file_size:<15} {creation_time}')
+            
+
     
 # Utility function that returns a file_entry for a given find_filename if it exists in the file system.
-def find_file_entry(f, entry_size, file_count, find_filename):
+def find_file_entry(f, entry_size, file_capacity, find_filename):
         i = 0
         f.seek(64)
         
-        for i in range(file_count):
+        for i in range(file_capacity):
             entry = f.read(entry_size)
             cur_filename = entry[0:32].split(b'\x00')[0].decode()
             is_deleted = entry[41] == 1
@@ -386,10 +407,20 @@ if __name__ == "__main__":
         
     elif command == 'getfs':
         get_file_from_fs(fs_filename, real_filename)
+        
+    elif command == 'rmfs':
+        remove_file_from_fs(fs_filename, real_filename)
+        
+    elif command == 'lsfs':
+        list_from_fs(fs_filename)
 
     elif command == 'dfrgfs':
         defragment_file_system(fs_filename)
 
     elif command == 'catfs':
         show_file(fs_filename, real_filename)
+=======
+
+
     
+>>>>>>> SoCo_HS25-group_057-a3/zvfs.py
