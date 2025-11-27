@@ -223,7 +223,32 @@ def defragment_file_system(fs_filename):
 
             old_start_offset = struct.unpack('I', entry[32:36])[0]
             length = struct.unpack('I', entry[36:40])[0]
-            active_files.append({"name": file_name, "old_start": old_start_offset, "length": length})
+            timestamp = struct.unpack('Q', entry[44:52])[0]
+            f.seek(old_start_offset)
+            data = f.read(length)
+            active_files.append({'data': data,'name': file_name, 'old_start': old_start_offset, 'length': length, 'time': timestamp, 'new_start': 0})
+        
+
+        old_total_data_end = struct.unpack('I', header[28:32])[0]
+
+        current_data_offset = data_start_offset
+
+        for file in active_files:
+            current_data_offset = align_to64(current_data_offset)
+            new_start_offset = current_data_offset
+            file["new_start"] = new_start_offset
+            current_data_offset = current_data_offset + file["length"]
+        
+        new_next_free_offset = align_to64(current_data_offset)
+        new_file_count = len(active_files)
+        if new_file_count < file_capacity:
+            flags = 0
+            free_entry_offset = file_table_offset + new_file_count * entry_size
+
+        else:
+            flags = 1
+            free_entry_offset = 0
+        
 
 
 
