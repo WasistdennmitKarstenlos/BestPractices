@@ -1,6 +1,7 @@
 import struct
 import sys
 import os
+import time
 
 # Creates an emtpy filesystem 
 def produce_empty_filesystem(filename):
@@ -111,7 +112,20 @@ def add_file_to_fs(fs_filename, real_filename):
         f.write(name)
         f.write(struct.pack('I', next_free_offset))
         f.write(struct.pack('I', len(data)))
-        f.write(b'\x00' * (entry_size - 32 - 4 - 4))
+
+        f.write(bytes([0]))        # type = 0
+        f.write(bytes([0]))        # flag = 0 not deleted
+        f.write(b'\x00\x00')       # reserved0
+
+        created_time = int(time.time())
+        f.write(struct.pack('Q', created_time))   #created
+
+        f.write(b'\x00' * 12)        # reserved1
+
+        # Padding with zeroes if rest is empty
+        rest = entry_size - 32 - 4 - 4 - 1 - 1 - 2 - 8 - 12
+        if rest > 0:
+            f.write(b'\x00' * rest)
 
         # Write file data at the end
         f.seek(0, 2)      # Jump to end of file
@@ -210,6 +224,145 @@ def read_first150_bytes(filename):
         for i, byte in enumerate(data):
             print(f'Byte {i}: {byte:02x}')  # Ausgabe in Hex
 
+def defragment_file_system(fs_filename):
+     with open(fs_filename, 'r+b') as f:
+        header = f.read(64)
+        file_count = struct.unpack('H', header[12:14])[0]
+        entry_size = struct.unpack('H', header[16:18])[0]
+        file_capacity = struct.unpack('H', header[14:16])[0]
+        file_table_offset = struct.unpack('I', header[20:24])[0]
+        data_start_offset = struct.unpack('I', header[24:28])[0]
+
+        i = 0
+        active_files = []
+
+        while i < file_capacity:
+            f.seek(file_table_offset + i * entry_size)
+            entry = f.read(entry_size)
+
+            i += 1
+
+            file_name = entry[0:32].split(b'\x00')[0].decode()
+            if file_name == "":
+                continue
+
+            deleted_flag = entry[41]
+            if deleted_flag:
+                continue
+
+            old_start_offset = struct.unpack('I', entry[32:36])[0]
+            length = struct.unpack('I', entry[36:40])[0]
+            timestamp = struct.unpack('Q', entry[44:52])[0]
+            f.seek(old_start_offset)
+            data = f.read(length)
+            active_files.append({'data': data,'name': file_name, 'old_start': old_start_offset, 'length': length, 'time': timestamp, 'new_start': 0})
+        
+
+        old_total_data_end = struct.unpack('I', header[28:32])[0]
+
+        current_data_offset = data_start_offset
+
+        for file in active_files:
+            current_data_offset = align_to64(current_data_offset)
+            new_start_offset = current_data_offset
+            file["new_start"] = new_start_offset
+            current_data_offset = current_data_offset + file["length"]
+        
+        new_next_free_offset = align_to64(current_data_offset)
+        new_file_count = len(active_files)
+        if new_file_count < file_capacity:
+            flags = 0
+            free_entry_offset = file_table_offset + new_file_count * entry_size
+
+        else:
+            flags = 1
+            free_entry_offset = 0
+        
+        f.seek(file_table_offset)
+
+        for file in active_files:
+            name = file["name"].encode()
+            if len(name) < 32:
+                name = name + b'\x00' * (32 - len(name))
+            else:
+                name = name[:31] + b'\x00'
+            f.write(name)
+            f.write(struct.pack('I', file["new_start"]))
+            f.write(struct.pack('I', file["length"]))
+            f.write(bytes([0]))  
+            f.write(bytes([0]))  
+            f.write(b'\x00\x00')
+            f.write(struct.pack('Q', file["time"]))
+            f.write(b'\x00' * 12)
+        f.write(b'\x00' * (entry_size * (file_capacity - len(active_files))))
+
+        for file in active_files:
+            f.seek(file['new_start'])
+            f.write(file['data'])
+        f.truncate(new_next_free_offset)
+
+        f.seek(9)
+        f.write(struct.pack('B', flags))
+        f.seek(12)
+        f.write(struct.pack('H', new_file_count))
+        f.seek(28)
+        f.write(struct.pack('I', new_next_free_offset))
+        f.write(struct.pack('I', free_entry_offset))
+        f.write(struct.pack('H', 0))
+
+        deleted_files = file_count - new_file_count
+        freed_bytes = old_total_data_end - new_next_free_offset
+        print(f'{deleted_files} have been deleted and a total of {freed_bytes} bytes have been freed.')
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+        
+
+
+def align_to64(numb):
+    if numb % 64 == 0:
+        return numb
+    return numb + 64 - numb % 64
+
+
+def show_file(fs_filename, real_filename):
+     with open(fs_filename, 'rb') as f:
+        header = f.read(64)
+        file_count = struct.unpack('H', header[12:14])[0]
+        entry_size = struct.unpack('H', header[16:18])[0]
+        # Find file if exists
+        found, entry_index, entry = find_file_entry(f, entry_size, file_count, real_filename)
+
+        if not found:
+            print("File not Found")
+            return
+
+        # # Get data position
+        cur_file_data_start = struct.unpack('I', entry[32:36])[0]
+        cur_file_data_length = struct.unpack('I', entry[36:40])[0]
+
+        f.seek(cur_file_data_start)
+        file_data = f.read(cur_file_data_length)
+        
+        try:
+            text = file_data.decode('utf-8')
+            print(text)
+        
+        except UnicodeDecodeError: print('This file is binary and cannot be safely displayed.')
+
+
+
 
 if __name__ == "__main__":
     command = sys.argv[1]
@@ -233,6 +386,10 @@ if __name__ == "__main__":
         
     elif command == 'getfs':
         get_file_from_fs(fs_filename, real_filename)
-        
-    elif command == 'rmfs':
-        remove_file_from_fs(fs_filename, real_filename)
+
+    elif command == 'dfrgfs':
+        defragment_file_system(fs_filename)
+
+    elif command == 'catfs':
+        show_file(fs_filename, real_filename)
+    
