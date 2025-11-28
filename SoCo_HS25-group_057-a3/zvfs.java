@@ -116,16 +116,8 @@ public class zvfs {
         byte[] data = Files.readAllBytes(Paths.get(realFilename));
 
         // Convert filename to bytes and adjust length to 32 bytes
-        byte[] name = new byte[32];
-        byte[] nameBytes = realFilename.getBytes(StandardCharsets.UTF_8);
-        for (int i = 0; i < 32; i++) {
-            if (i < nameBytes.length) {
-                name[i] = nameBytes[i];
-            } else {
-                name[i] = 0;     // adjust with zeros if shorter
-            }
-        }
-
+        byte[] name = padFilename(realFilename);
+        
         // Open fs in read write mode
         RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
 
@@ -222,6 +214,20 @@ public class zvfs {
         System.out.println("Added file \"" + realFilename + "\" to filesystem \"" + fsFilename + "\".");
 }
 
+    // Helper method to pad filename to 32 bytes
+    private static byte[] padFilename(String filename) {
+        byte[] paddedName = new byte[32];
+        byte[] nameBytes = filename.getBytes(StandardCharsets.UTF_8);
+        
+        for (int i = 0; i < 32; i++) {
+            if (i < nameBytes.length) {
+                paddedName[i] = nameBytes[i];
+            } else {
+                paddedName[i] = 0;  // pad with zeros
+            }
+        }
+        return paddedName;
+    }
 
     public static void main(String[] args) throws IOException {
         if (args.length >= 2 && args[0].equals("mkfs")) {
