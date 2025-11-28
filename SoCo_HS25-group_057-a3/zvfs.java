@@ -317,10 +317,13 @@ public class zvfs {
         for (int i = 0; i < fileCapacity; i++) {
             long entryPos = 64L + i * entrySize;
             f.seek(entryPos);
-            byte[] entryName = new byte[32];
-            f.readFully(entryName);
+            byte[] entry = new byte[64];
+            f.readFully(entry);
 
-            if(Arrays.equals(nameToFind, entryName)){
+            byte[] entryName = Arrays.copyOfRange(entry, 0, 32);
+            byte isDeleted = entry[41];  // Flag is at byte 41, not 12
+
+            if(Arrays.equals(nameToFind, entryName) && isDeleted == 0){
                 return i;
             };
         }
