@@ -265,6 +265,48 @@ public class zvfs {
         System.out.println("Extracted " + realFilename + " to your disk.");
     }
 
+    public static void removeFileFromFS(String fsFilename, String realFilename) throws IOException{
+        // Open fs in read write mode
+        RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
+
+        // Read the header
+        byte[] headerBytes = new byte[64];
+        f.readFully(headerBytes);
+        ByteBuffer header = ByteBuffer.wrap(headerBytes).order(ByteOrder.LITTLE_ENDIAN);
+
+        // Extract info from header
+        int fileCount = header.getShort(12) & 0xFFFF;
+        int fileCapacity = header.getShort(14) & 0xFFFF;
+        int entrySize = header.getShort(16) & 0xFFFF;
+        int deletedFiles = header.getShort(36);
+
+        int fileIndex = fileExistsInFS(f, realFilename, fileCapacity, entrySize);
+
+        if (fileIndex == -1) {
+            System.out.println("File " + realFilename + " not found in filesystem!");
+            f.close();
+            return;
+        }
+
+        // Update file_entry: Set flag to 1 
+        f.seek(64 + fileIndex * entrySize + 41);
+        f.write(new byte[] {1});
+
+        // Update header: decrement file_count 
+        ByteBuffer buf = ByteBuffer.allocate(2).order(ByteOrder.LITTLE_ENDIAN);
+        buf.putShort((short) (fileCount - 1));
+        f.seek(12);                      // update file count
+        f.write(buf.array());
+
+        // Update header: increment deletedFiles
+        buf.clear();
+        buf.putShort((short) (deletedFiles + 1));
+        f.seek(36);                      // update file count
+        f.write(buf.array());
+
+        f.close();
+
+        System.out.println("Deleted " + realFilename + "from your filesystem.");
     }
 
     // Helper method to check if file exists in filesystem
@@ -315,12 +357,17 @@ public class zvfs {
             String fsFilename = args[1];
             String realFilename = args[2];
             getFileFromFS(fsFilename, realFilename);
+        } else if (args.length >= 3 && args[0].equals("rmfs")) {
+            String fsFilename = args[1];
+            String realFilename = args[2];
+            removeFileFromFS(fsFilename, realFilename);
         } else {
             System.out.println("Usage:");
             System.out.println("  java zvfs mkfs <filename>");
             System.out.println("  java zvfs gifs <filename>");
             System.out.println("  java zvfs addfs <filesystem> <datei>");
             System.out.println("  java zvfs getfs <filesystem> <datei>");
+            System.out.println("  java zvfs rmfs <filesystem> <datei>");
         }
     } 
 }
