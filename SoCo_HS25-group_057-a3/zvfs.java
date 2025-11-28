@@ -117,7 +117,7 @@ public class zvfs {
 
         // Convert filename to bytes and adjust length to 32 bytes
         byte[] name = padFilename(realFilename);
-        
+
         // Open fs in read write mode
         RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
 
@@ -131,6 +131,13 @@ public class zvfs {
         int fileCapacity = header.getShort(14) & 0xFFFF;
         int entrySize = header.getShort(16) & 0xFFFF;
         int nextFreeOffset = header.getInt(28);
+
+        // Check if file with same name already exists
+        if(fileExistsInFS(f, realFilename, fileCapacity, entrySize)){
+            System.out.println("File " + realFilename + " already exists in filesystem! Please choose another name.");
+            f.close();
+            return;
+        }
 
         // Search for a free entry in file table, 32 zeros
         long freeEntryPos = -1;
@@ -213,6 +220,25 @@ public class zvfs {
         // Inform that file was added
         System.out.println("Added file \"" + realFilename + "\" to filesystem \"" + fsFilename + "\".");
 }
+
+    // Helper method to check if file exists in filesystem
+    public static boolean fileExistsInFS(RandomAccessFile f, String filename, int fileCapacity, int entrySize) throws IOException {
+        byte[] nameToFind = padFilename(filename);
+
+        for (int i = 0; i < fileCapacity; i++) {
+            long entryPos = 64L + i * entrySize;
+            f.seek(entryPos);
+            byte[] entryName = new byte[32];
+            f.readFully(entryName);
+
+            for (int j = 0; j < 32; j++) {
+                if(Arrays.equals(nameToFind, entryName)){
+                    return true;
+                };
+            }
+        }
+        return false;
+    }
 
     // Helper method to pad filename to 32 bytes
     private static byte[] padFilename(String filename) {
