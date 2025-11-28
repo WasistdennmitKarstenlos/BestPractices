@@ -319,6 +319,7 @@ public class zvfs {
             System.out.println("  java zvfs mkfs <filename>");
             System.out.println("  java zvfs gifs <filename>");
             System.out.println("  java zvfs addfs <filesystem> <datei>");
+            System.out.println("  java zvfs getfs <filesystem> <datei>");
         }
     } 
 }
