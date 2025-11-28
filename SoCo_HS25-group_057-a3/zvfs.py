@@ -256,6 +256,7 @@ def defragment_file_system(fs_filename):
 
         i = 0
         active_files = []
+        del_count = 0
 
         while i < file_capacity:
             f.seek(file_table_offset + i * entry_size)
@@ -269,6 +270,7 @@ def defragment_file_system(fs_filename):
 
             deleted_flag = entry[41]
             if deleted_flag:
+                del_count += 1
                 continue
 
             old_start_offset = struct.unpack('I', entry[32:36])[0]
@@ -331,24 +333,9 @@ def defragment_file_system(fs_filename):
         f.write(struct.pack('I', free_entry_offset))
         f.write(struct.pack('H', 0))
 
-        deleted_files = file_count - new_file_count
         freed_bytes = old_total_data_end - new_next_free_offset
-        print(f'{deleted_files} have been deleted and a total of {freed_bytes} bytes have been freed.')
+        print(f'{del_count} have been deleted and a total of {freed_bytes} bytes have been freed.')
 
-
-
-
-
-
-
-
-
-
-
-
-
-        
-        
 
 
 def align_to64(numb):
