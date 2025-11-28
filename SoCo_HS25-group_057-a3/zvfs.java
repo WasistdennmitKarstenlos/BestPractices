@@ -257,10 +257,13 @@ public class zvfs {
         byte[] fileData = new byte[curFileDataLength];
         f.seek(curFileDataStart);
         f.readFully(fileData);
-
+        
         Files.write(Paths.get(realFilename), fileData);
+        
+        f.close();
 
         System.out.println("Extracted " + realFilename + " to your disk.");
+    }
 
     }
 
