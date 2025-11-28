@@ -309,6 +309,50 @@ public class zvfs {
         System.out.println("Deleted " + realFilename + "from your filesystem.");
     }
 
+    public static void listFileFromFS(String fsFilename) throws IOException{
+        // Open fs in read write mode
+        RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
+
+        // Read the header
+        byte[] headerBytes = new byte[64];
+        f.readFully(headerBytes);
+        ByteBuffer header = ByteBuffer.wrap(headerBytes).order(ByteOrder.LITTLE_ENDIAN);
+
+        // Extract info from header
+        int fileCapacity = header.getShort(14) & 0xFFFF;
+        int entrySize = header.getShort(16) & 0xFFFF;
+
+        System.out.printf("%-32s %-15s %-20s%n", "Filename", "Size (bytes)", "Created (UNIX time)");
+
+        for (int i = 0; i < fileCapacity; i++) {
+            long entryPos = 64L + i * entrySize;
+            f.seek(entryPos);
+            byte[] entry = new byte[entrySize];
+            f.readFully(entry);
+            ByteBuffer entryBuf = ByteBuffer.wrap(entry).order(ByteOrder.LITTLE_ENDIAN);
+
+            byte isDeleted = entry[41];
+            boolean isUsed = false;
+            for (int j = 0; j < 32; j++) {
+                if (entry[j] != 0) {
+                    isUsed = true;
+                    break;
+                }
+            }
+
+            if (isUsed && isDeleted == 0) {
+                byte[] nameBytes = Arrays.copyOfRange(entry, 0, 32);
+                String name = new String(nameBytes, StandardCharsets.UTF_8).trim();
+                int size = entryBuf.getInt(36);
+                long createdTime = entryBuf.getLong(40);
+
+                System.out.printf("%-32s %-15d %-20d%n", name, size, createdTime);
+            }
+        }
+        f.close();
+
+    }
+
     // Helper method to check if file exists in filesystem
     // Returns index of file if found, -1 otherwise
     public static int fileExistsInFS(RandomAccessFile f, String filename, int fileCapacity, int entrySize) throws IOException {
@@ -363,7 +407,10 @@ public class zvfs {
         } else if (args.length >= 3 && args[0].equals("rmfs")) {
             String fsFilename = args[1];
             String realFilename = args[2];
-            removeFileFromFS(fsFilename, realFilename);
+            removeFileFromFS(fsFilename, realFilename);} 
+        else if (args.length >= 2 && args[0].equals("lsfs")) {
+            String fsFilename = args[1];
+            listFileFromFS(fsFilename);
         } else {
             System.out.println("Usage:");
             System.out.println("  java zvfs mkfs <filename>");
