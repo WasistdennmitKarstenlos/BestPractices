@@ -133,7 +133,7 @@ public class zvfs {
         int nextFreeOffset = header.getInt(28);
 
         // Check if file with same name already exists
-        if(fileExistsInFS(f, realFilename, fileCapacity, entrySize)){
+        if(fileExistsInFS(f, realFilename, fileCapacity, entrySize) != -1){
             System.out.println("File " + realFilename + " already exists in filesystem! Please choose another name.");
             f.close();
             return;
@@ -222,7 +222,8 @@ public class zvfs {
 }
 
     // Helper method to check if file exists in filesystem
-    public static boolean fileExistsInFS(RandomAccessFile f, String filename, int fileCapacity, int entrySize) throws IOException {
+    // Returns index of file if found, -1 otherwise
+    public static int fileExistsInFS(RandomAccessFile f, String filename, int fileCapacity, int entrySize) throws IOException {
         byte[] nameToFind = padFilename(filename);
 
         for (int i = 0; i < fileCapacity; i++) {
@@ -233,11 +234,11 @@ public class zvfs {
 
             for (int j = 0; j < 32; j++) {
                 if(Arrays.equals(nameToFind, entryName)){
-                    return true;
+                    return j;
                 };
             }
         }
-        return false;
+        return -1;
     }
 
     // Helper method to pad filename to 32 bytes
