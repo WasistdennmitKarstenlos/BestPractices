@@ -419,8 +419,3 @@ if __name__ == "__main__":
 
     elif command == 'catfs':
         show_file(fs_filename, real_filename)
-=======
-
-
-    
->>>>>>> SoCo_HS25-group_057-a3/zvfs.py

@@ -123,8 +123,8 @@ public class zvfs {
                 name[i] = nameBytes[i];
             } else {
                 name[i] = 0;     // adjust with zeros if shorter
-    }
-}
+            }
+        }
 
         // Open fs in read write mode
         RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
@@ -234,13 +234,12 @@ public class zvfs {
             String fsFilename = args[1];
             String realFilename = args[2];
             addFileToFS(fsFilename, realFilename);
+        } else {
+            System.out.println("Usage:");
+            System.out.println("  java zvfs mkfs <filename>");
+            System.out.println("  java zvfs gifs <filename>");
+            System.out.println("  java zvfs addfs <filesystem> <datei>");
         }
-        else {
-        System.out.println("Usage:");
-        System.out.println("  java zvfs mkfs <filename>");
-        System.out.println("  java zvfs gifs <filename>");
-        System.out.println("  java zvfs addfs <filesystem> <datei>");
-    }
     } 
 }
 
