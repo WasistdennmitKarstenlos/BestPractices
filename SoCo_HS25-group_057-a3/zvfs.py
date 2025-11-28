@@ -157,7 +157,7 @@ def get_file_from_fs(fs_filename, find_filename):
         
         cur_filename = entry[0:32].split(b'\x00')[0].decode()
         
-        # # Get data position
+        # Get data position
         cur_file_data_start = struct.unpack('I', entry[32:36])[0]
         cur_file_data_length = struct.unpack('I', entry[36:40])[0]
         

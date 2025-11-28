@@ -6,6 +6,7 @@ import java.io.RandomAccessFile;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.nio.charset.StandardCharsets;
 
 
@@ -219,7 +220,49 @@ public class zvfs {
 
         // Inform that file was added
         System.out.println("Added file \"" + realFilename + "\" to filesystem \"" + fsFilename + "\".");
-}
+    }
+
+    public static void getFileFromFS(String fsFilename, String realFilename) throws IOException{
+        // Open fs in read write mode
+        RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
+
+        // Read the header
+        byte[] headerBytes = new byte[64];
+        f.readFully(headerBytes);
+        ByteBuffer header = ByteBuffer.wrap(headerBytes).order(ByteOrder.LITTLE_ENDIAN);
+
+        // Extract info from header
+        int fileCapacity = header.getShort(14) & 0xFFFF;
+        int entrySize = header.getShort(16) & 0xFFFF;
+
+        int fileIndex = fileExistsInFS(f, realFilename, fileCapacity, entrySize);
+
+        if (fileIndex == -1) {
+            System.out.println("File " + realFilename + " not found in filesystem!");
+            f.close();
+            return;
+        }
+
+        // Read file entry
+        f.seek(64 + fileIndex * entrySize);
+        byte[] entry = new byte[entrySize];
+        f.readFully(entry);
+        ByteBuffer entryBuf = ByteBuffer.wrap(entry).order(ByteOrder.LITTLE_ENDIAN);
+
+        // Get data position
+        int curFileDataStart = entryBuf.getInt(32);
+        int curFileDataLength = entryBuf.getInt(36);
+
+        // Extract Data
+        byte[] fileData = new byte[curFileDataLength];
+        f.seek(curFileDataStart);
+        f.readFully(fileData);
+
+        Files.write(Paths.get(realFilename), fileData);
+
+        System.out.println("Extracted " + realFilename + " to your disk.");
+
+    }
 
     // Helper method to check if file exists in filesystem
     // Returns index of file if found, -1 otherwise
@@ -267,6 +310,10 @@ public class zvfs {
             String fsFilename = args[1];
             String realFilename = args[2];
             addFileToFS(fsFilename, realFilename);
+        } else if (args.length >= 3 && args[0].equals("getfs")) {
+            String fsFilename = args[1];
+            String realFilename = args[2];
+            getFileFromFS(fsFilename, realFilename);
         } else {
             System.out.println("Usage:");
             System.out.println("  java zvfs mkfs <filename>");
