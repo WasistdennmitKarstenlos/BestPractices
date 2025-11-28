@@ -275,11 +275,9 @@ public class zvfs {
             byte[] entryName = new byte[32];
             f.readFully(entryName);
 
-            for (int j = 0; j < 32; j++) {
-                if(Arrays.equals(nameToFind, entryName)){
-                    return j;
-                };
-            }
+            if(Arrays.equals(nameToFind, entryName)){
+                return i;
+            };
         }
         return -1;
     }
