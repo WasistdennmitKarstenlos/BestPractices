@@ -323,7 +323,8 @@ public class zvfs {
         int entrySize = header.getShort(16) & 0xFFFF;
 
         System.out.printf("%-32s %-15s %-20s%n", "Filename", "Size (bytes)", "Created (UNIX time)");
-
+        System.out.println("--------------------------------------------------------------");
+        
         for (int i = 0; i < fileCapacity; i++) {
             long entryPos = 64L + i * entrySize;
             f.seek(entryPos);
