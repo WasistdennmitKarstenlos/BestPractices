@@ -220,6 +220,40 @@ public class zvfs {
 
         // Inform that file was added
         System.out.println("Added file \"" + realFilename + "\" to filesystem \"" + fsFilename + "\".");
+
+}
+    public static void showFile(String fsFilename, String realFilename) throws IOException {
+        RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
+        byte[] headerBytes = new byte[64];
+        f.readFully(headerBytes);
+        ByteBuffer header = ByteBuffer.wrap(headerBytes).order(ByteOrder.LITTLE_ENDIAN);
+
+        int fileCapacity = header.getShort(14) & 0xFFFF;
+        int entrySize = header.getShort(16) & 0xFFFF;
+        int fileIndex = fileExistsInFS(f, realFilename, fileCapacity, entrySize);
+        int fileTableOffset = header.getInt(20);
+
+        if (fileIndex == -1) {
+            System.out.println("File " + realFilename + " not found in filesystem!");
+            f.close();
+            return;
+        }
+
+        int entryOffset = fileTableOffset + fileIndex * entrySize;
+        f.seek(entryOffset);
+        byte[] entryBytes = new byte[entrySize];
+        f.readFully(entryBytes);
+        ByteBuffer entry = ByteBuffer.wrap(entryBytes).order(ByteOrder.LITTLE_ENDIAN);
+
+        int fileDataStart = entry.getInt(32);
+        int fileDataLength = entry.getInt(36);
+
+        f.seek(fileDataStart);
+        byte[] fileData = new byte[fileDataLength];
+        f.readFully(fileData);
+        String text = new String(fileData, StandardCharsets.UTF_8);
+        System.out.println(text);
+        f.close();
     }
 
     public static void getFileFromFS(String fsFilename, String realFilename) throws IOException{
