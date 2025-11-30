@@ -6,6 +6,7 @@ import java.io.RandomAccessFile;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.nio.charset.StandardCharsets;
 
 
@@ -116,15 +117,7 @@ public class zvfs {
         byte[] data = Files.readAllBytes(Paths.get(realFilename));
 
         // Convert filename to bytes and adjust length to 32 bytes
-        byte[] name = new byte[32];
-        byte[] nameBytes = realFilename.getBytes(StandardCharsets.UTF_8);
-        for (int i = 0; i < 32; i++) {
-            if (i < nameBytes.length) {
-                name[i] = nameBytes[i];
-            } else {
-                name[i] = 0;     // adjust with zeros if shorter
-    }
-}
+        byte[] name = padFilename(realFilename);
 
         // Open fs in read write mode
         RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
@@ -139,6 +132,13 @@ public class zvfs {
         int fileCapacity = header.getShort(14) & 0xFFFF;
         int entrySize = header.getShort(16) & 0xFFFF;
         int nextFreeOffset = header.getInt(28);
+
+        // Check if file with same name already exists
+        if(fileExistsInFS(f, realFilename, fileCapacity, entrySize) != -1){
+            System.out.println("File " + realFilename + " already exists in filesystem! Please choose another name.");
+            f.close();
+            return;
+        }
 
         // Search for a free entry in file table, 32 zeros
         long freeEntryPos = -1;
@@ -220,8 +220,175 @@ public class zvfs {
 
         // Inform that file was added
         System.out.println("Added file \"" + realFilename + "\" to filesystem \"" + fsFilename + "\".");
-}
+    }
 
+    public static void getFileFromFS(String fsFilename, String realFilename) throws IOException{
+        // Open fs in read write mode
+        RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
+
+        // Read the header
+        byte[] headerBytes = new byte[64];
+        f.readFully(headerBytes);
+        ByteBuffer header = ByteBuffer.wrap(headerBytes).order(ByteOrder.LITTLE_ENDIAN);
+
+        // Extract info from header
+        int fileCapacity = header.getShort(14) & 0xFFFF;
+        int entrySize = header.getShort(16) & 0xFFFF;
+
+        int fileIndex = fileExistsInFS(f, realFilename, fileCapacity, entrySize);
+
+        if (fileIndex == -1) {
+            System.out.println("File " + realFilename + " not found in filesystem!");
+            f.close();
+            return;
+        }
+
+        // Read file entry
+        f.seek(64 + fileIndex * entrySize);
+        byte[] entry = new byte[entrySize];
+        f.readFully(entry);
+        ByteBuffer entryBuf = ByteBuffer.wrap(entry).order(ByteOrder.LITTLE_ENDIAN);
+
+        // Get data position
+        int curFileDataStart = entryBuf.getInt(32);
+        int curFileDataLength = entryBuf.getInt(36);
+
+        // Extract Data
+        byte[] fileData = new byte[curFileDataLength];
+        f.seek(curFileDataStart);
+        f.readFully(fileData);
+        
+        Files.write(Paths.get(realFilename), fileData);
+        
+        f.close();
+
+        System.out.println("Extracted " + realFilename + " to your disk.");
+    }
+
+    public static void removeFileFromFS(String fsFilename, String realFilename) throws IOException{
+        // Open fs in read write mode
+        RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
+
+        // Read the header
+        byte[] headerBytes = new byte[64];
+        f.readFully(headerBytes);
+        ByteBuffer header = ByteBuffer.wrap(headerBytes).order(ByteOrder.LITTLE_ENDIAN);
+
+        // Extract info from header
+        int fileCount = header.getShort(12) & 0xFFFF;
+        int fileCapacity = header.getShort(14) & 0xFFFF;
+        int entrySize = header.getShort(16) & 0xFFFF;
+        int deletedFiles = header.getShort(36);
+
+        int fileIndex = fileExistsInFS(f, realFilename, fileCapacity, entrySize);
+
+        if (fileIndex == -1) {
+            System.out.println("File " + realFilename + " not found in filesystem!");
+            f.close();
+            return;
+        }
+
+        // Update file_entry: Set flag to 1 
+        f.seek(64 + fileIndex * entrySize + 41);
+        f.write(new byte[] {1});
+
+        // Update header: decrement file_count 
+        ByteBuffer buf = ByteBuffer.allocate(2).order(ByteOrder.LITTLE_ENDIAN);
+        buf.putShort((short) (fileCount - 1));
+        f.seek(12);                      // update file count
+        f.write(buf.array());
+
+        // Update header: increment deletedFiles
+        buf.clear();
+        buf.putShort((short) (deletedFiles + 1));
+        f.seek(36);                      // update file count
+        f.write(buf.array());
+
+        f.close();
+
+        System.out.println("Deleted " + realFilename + "from your filesystem.");
+    }
+
+    public static void listFileFromFS(String fsFilename) throws IOException{
+        // Open fs in read write mode
+        RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
+
+        // Read the header
+        byte[] headerBytes = new byte[64];
+        f.readFully(headerBytes);
+        ByteBuffer header = ByteBuffer.wrap(headerBytes).order(ByteOrder.LITTLE_ENDIAN);
+
+        // Extract info from header
+        int fileCapacity = header.getShort(14) & 0xFFFF;
+        int entrySize = header.getShort(16) & 0xFFFF;
+
+        System.out.printf("%-32s %-15s %-20s%n", "Filename", "Size (bytes)", "Created (UNIX time)");
+        System.out.println("--------------------------------------------------------------");
+        
+        for (int i = 0; i < fileCapacity; i++) {
+            long entryPos = 64L + i * entrySize;
+            f.seek(entryPos);
+            byte[] entry = new byte[entrySize];
+            f.readFully(entry);
+            ByteBuffer entryBuf = ByteBuffer.wrap(entry).order(ByteOrder.LITTLE_ENDIAN);
+
+            byte isDeleted = entry[41];
+            boolean isUsed = false;
+            for (int j = 0; j < 32; j++) {
+                if (entry[j] != 0) {
+                    isUsed = true;
+                    break;
+                }
+            }
+
+            if (isUsed && isDeleted == 0) {
+                byte[] nameBytes = Arrays.copyOfRange(entry, 0, 32);
+                String name = new String(nameBytes, StandardCharsets.UTF_8).trim();
+                int size = entryBuf.getInt(36);
+                long createdTime = entryBuf.getLong(40);
+
+                System.out.printf("%-32s %-15d %-20d%n", name, size, createdTime);
+            }
+        }
+        f.close();
+
+    }
+
+    // Helper method to check if file exists in filesystem
+    // Returns index of file if found, -1 otherwise
+    public static int fileExistsInFS(RandomAccessFile f, String filename, int fileCapacity, int entrySize) throws IOException {
+        byte[] nameToFind = padFilename(filename);
+
+        for (int i = 0; i < fileCapacity; i++) {
+            long entryPos = 64L + i * entrySize;
+            f.seek(entryPos);
+            byte[] entry = new byte[64];
+            f.readFully(entry);
+
+            byte[] entryName = Arrays.copyOfRange(entry, 0, 32);
+            byte isDeleted = entry[41];  // Flag is at byte 41, not 12
+
+            if(Arrays.equals(nameToFind, entryName) && isDeleted == 0){
+                return i;
+            };
+        }
+        return -1;
+    }
+
+    // Helper method to pad filename to 32 bytes
+    private static byte[] padFilename(String filename) {
+        byte[] paddedName = new byte[32];
+        byte[] nameBytes = filename.getBytes(StandardCharsets.UTF_8);
+        
+        for (int i = 0; i < 32; i++) {
+            if (i < nameBytes.length) {
+                paddedName[i] = nameBytes[i];
+            } else {
+                paddedName[i] = 0;  // pad with zeros
+            }
+        }
+        return paddedName;
+    }
 
     public static void main(String[] args) throws IOException {
         if (args.length >= 2 && args[0].equals("mkfs")) {
@@ -234,13 +401,25 @@ public class zvfs {
             String fsFilename = args[1];
             String realFilename = args[2];
             addFileToFS(fsFilename, realFilename);
+        } else if (args.length >= 3 && args[0].equals("getfs")) {
+            String fsFilename = args[1];
+            String realFilename = args[2];
+            getFileFromFS(fsFilename, realFilename);
+        } else if (args.length >= 3 && args[0].equals("rmfs")) {
+            String fsFilename = args[1];
+            String realFilename = args[2];
+            removeFileFromFS(fsFilename, realFilename);} 
+        else if (args.length >= 2 && args[0].equals("lsfs")) {
+            String fsFilename = args[1];
+            listFileFromFS(fsFilename);
+        } else {
+            System.out.println("Usage:");
+            System.out.println("  java zvfs mkfs <filename>");
+            System.out.println("  java zvfs gifs <filename>");
+            System.out.println("  java zvfs addfs <filesystem> <datei>");
+            System.out.println("  java zvfs getfs <filesystem> <datei>");
+            System.out.println("  java zvfs rmfs <filesystem> <datei>");
         }
-        else {
-        System.out.println("Usage:");
-        System.out.println("  java zvfs mkfs <filename>");
-        System.out.println("  java zvfs gifs <filename>");
-        System.out.println("  java zvfs addfs <filesystem> <datei>");
-    }
     } 
 }
 
