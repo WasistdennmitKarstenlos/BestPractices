@@ -222,6 +222,83 @@ public class zvfs {
         System.out.println("Added file \"" + realFilename + "\" to filesystem \"" + fsFilename + "\".");
 
 }
+
+    static class ActiveFile {
+            byte[] data;
+            String name;
+            int oldStart;
+            int length;
+            long time;
+            int newStart;
+        }
+
+
+    public static void defragmentFileSystem(String fsFilename) throws IOException {
+        RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
+        byte[] headerBytes = new byte[64];
+        f.readFully(headerBytes);
+        ByteBuffer header = ByteBuffer.wrap(headerBytes).order(ByteOrder.LITTLE_ENDIAN);
+
+        int fileCount = header.getShort(12) & 0xFFFF;
+        int fileCapacity = header.getShort(14) & 0xFFFF;
+        int entrySize = header.getShort(16) & 0xFFFF;
+        int fileTableOffset = header.getInt(20);
+        int dataTableOffset = header.getInt(24);
+
+        int i = 0;
+        int delCount = 0;
+        List<ActiveFile> activeFiles = new ArrayList<>();
+
+        while (i < fileCapacity) {
+            f.seek(fileTableOffset + i * entrySize);
+            byte[] entryBytes = new byte[entrySize];
+            f.readFully(entryBytes);
+            ByteBuffer entry = ByteBuffer.wrap(entryBytes).order(ByteOrder.LITTLE_ENDIAN);
+            i +=1;
+            byte[] nameBytes = Arrays.copyOfRange(entryBytes, 0, 32);
+            int end = 0;
+            while (end < nameBytes.length && nameBytes[end] != 0) {
+                 end++;
+            }
+            String fileName = new String(nameBytes, 0, end, StandardCharsets.UTF_8);
+            
+            if (fileName == '') {
+                continue;
+            }
+            int deletedFlag = entryBytes[41] & 0xFF;
+            boolean isDeleted = (deletedFlag == 1);
+            if (isDeleted) {
+                delCount += 1;
+                continue;
+            }
+
+            
+            
+            int oldStartOffset = entry.getInt(32);
+            int length = entry.getInt(36);
+            long timestamp = entry.getLong(44);
+            f.seek(oldStartOffset);
+            byte[] fileData = new byte[length];
+            f.readFully(fileData);
+
+            ActiveFile file = new ActiveFile();
+            file.data = fileData;
+            file.name = fileName;
+            file.oldStart = oldStartOffset;
+            file.length = length;
+            file.time = timestamp;
+            file.newStart = 0;
+
+            activeFiles.add(file);
+        }
+
+        
+
+
+
+}
+
+
     public static void showFile(String fsFilename, String realFilename) throws IOException {
         RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
         byte[] headerBytes = new byte[64];
