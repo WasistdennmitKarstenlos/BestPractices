@@ -408,18 +408,28 @@ public class zvfs {
         } else if (args.length >= 3 && args[0].equals("rmfs")) {
             String fsFilename = args[1];
             String realFilename = args[2];
-            removeFileFromFS(fsFilename, realFilename);} 
-        else if (args.length >= 2 && args[0].equals("lsfs")) {
+            removeFileFromFS(fsFilename, realFilename);
+        } else if (args.length >= 2 && args[0].equals("lsfs")) {
             String fsFilename = args[1];
             listFileFromFS(fsFilename);
-        } else {
+        } else if (args.length >= 2 && args[0].equals("dfrgfs")) {
+            String fsFilename = args[1];
+            defragmentFilesystem(fsFilename);
+        } else if (args.length >= 3 && args[0].equals("catfs")) {
+            String filename = args[1];
+            String realFilename = args[2];
+            showFile(filename, realFilename);
+        }
+        else {
             System.out.println("Usage:");
             System.out.println("  java zvfs mkfs <filename>");
             System.out.println("  java zvfs gifs <filename>");
             System.out.println("  java zvfs addfs <filesystem> <datei>");
             System.out.println("  java zvfs getfs <filesystem> <datei>");
             System.out.println("  java zvfs rmfs <filesystem> <datei>");
-        }
+            System.out.println("  java zvfs dfrgfs <filename>");
+            System.out.println("  java zvfs catfs <filesystem> <datei>");
+        } 
     } 
 }
 
