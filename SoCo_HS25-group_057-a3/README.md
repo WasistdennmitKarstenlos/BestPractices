@@ -152,3 +152,11 @@ Filename                         Size (bytes)    Created (Unix timestamp)
 --------------------------------------------------------------------------------
 test_file2.txt                   26              1764581739
 ```
+
+
+# Step 02: .zvfs management in java
+
+
+
+
+# Use of AI
