@@ -296,6 +296,11 @@ public class zvfs {
 
 
 
+private static int alignTo64(int n){
+    if (n % 64 == 0) {
+        return n;
+    }
+    return n + 64 - n%64;
 }
 
 
