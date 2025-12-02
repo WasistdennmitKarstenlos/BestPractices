@@ -333,8 +333,8 @@ def defragment_file_system(fs_filename):
         f.write(struct.pack('I', free_entry_offset))
         f.write(struct.pack('H', 0))
 
-        freed_bytes = old_total_data_end - new_next_free_offset
-        print(f'{del_count} files have been defragmented and a total of {freed_bytes} bytes have been freed.')
+        freed_bytes = abs(old_total_data_end - new_next_free_offset)
+        print(f'{del_count} file(s) have been deleted and a total of {freed_bytes} bytes have been freed.')
 
 
 
