@@ -7,6 +7,7 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.List;
 import java.nio.charset.StandardCharsets;
 
 
@@ -291,10 +292,74 @@ public class zvfs {
 
             activeFiles.add(file);
         }
+        int oldDataEnd = header.getInt(28);
+        int currDataOffset = dataTableOffset;
 
+        for (ActiveFile file : activeFiles) {
+            currDataOffset = alignTo64(currDataOffset);
+            int newStartOffset = currDataOffset;
+            file.newStart = newStartOffset;
+            currDataOffset = currDataOffset + file.length;
+        }
+
+        int freeEntryOffset = 0;
+        int flags;
+        int nextFreeOffset = alignTo64(currDataOffset);
+        int newFileCount = activeFiles.size();
+        if (newFileCount < fileCapacity){
+        flags = 0;
+        freeEntryOffset = fileTableOffset + newFileCount*entrySize;
+        }
+        else{
+            flags = 1;
+            freeEntryOffset = 0;
+        }
+        f.seek(fileTableOffset);
         
+        for (ActiveFile file : activeFiles){
+            ByteBuffer entryBuf = ByteBuffer.allocate(entrySize).order(ByteOrder.LITTLE_ENDIAN);
+            byte[] nameBytes = file.name.getBytes(StandardCharsets.UTF_8);
+            nameBytes = Arrays.copyOf(nameBytes, 32);
+            nameBytes[31] = 0;
+            entryBuf.put(nameBytes);
+            entryBuf.putInt(file.newStart);
+            entryBuf.putInt(file.length);
+            entryBuf.put((byte) 0);
+            entryBuf.put((byte) 0);
+            entryBuf.putShort((short) 0);
+            entryBuf.putLong(file.time);
+            entryBuf.put(new byte[12]);
+            f.write(entryBuf.array());
+        }
+        int remainingEntries = fileCapacity - activeFiles.size();
+        if (remainingEntries > 0) {
+        f.write(new byte[remainingEntries * entrySize]);
+        }
+        for (ActiveFile file : activeFiles){
+            f.seek(file.newStart);
+            f.write(file.data);
+        }
+        f.setLength(nextFreeOffset);
+        f.seek(9);
+        f.write((byte) flags);
+        f.seek(12);
+        ByteBuffer fileCountBuffer = ByteBuffer.allocate(2).order(ByteOrder.LITTLE_ENDIAN);
+        fileCountBuffer.putShort((short)newFileCount);
+        f.write(fileCountBuffer.array());
+        f.seek(28);
+        ByteBuffer nextOffsetBuffer = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN);
+        nextOffsetBuffer.putInt((int)nextFreeOffset);
+        f.write(nextOffsetBuffer.array());
+        ByteBuffer entryOffsetBuffer = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN);
+        entryOffsetBuffer.putInt((int)freeEntryOffset);
+        f.write(entryOffsetBuffer.array());
+        ByteBuffer shortBuffer = ByteBuffer.allocate(2).order(ByteOrder.LITTLE_ENDIAN);
+        shortBuffer.putShort((short)0);
+        f.write(shortBuffer.array());
 
-
+        int freedBytes = oldDataEnd - nextFreeOffset;
+        System.out.printf("%d files have been defragmented and a total of %d bytes have been freed.%n", delCount, freedBytes);      
+}
 
 private static int alignTo64(int n){
     if (n % 64 == 0) {
