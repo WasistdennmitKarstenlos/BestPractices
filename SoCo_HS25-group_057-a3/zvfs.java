@@ -134,7 +134,7 @@ public class zvfs {
         int fileCount = header.getShort(12) & 0xFFFF;
         int fileCapacity = header.getShort(14) & 0xFFFF;
         int entrySize = header.getShort(16) & 0xFFFF;
-        int nextFreeOffset = header.getInt(28);
+        int nextFreeOffset = alignTo64(header.getInt(28));
 
         // Check if file with same name already exists
         if(fileExistsInFS(f, realFilename, fileCapacity, entrySize) != -1){
@@ -204,10 +204,20 @@ public class zvfs {
         // Append file data at end of fs file
         f.seek(f.length());
         f.write(data);
+        int newNextFreeOffset = (int) f.length();
+        int actualOffset = alignTo64(newNextFreeOffset);
+        int difference = actualOffset - newNextFreeOffset;
+        
+        if (difference > 0) {
+            f.write(new byte[difference]);
+        }
+
+        newNextFreeOffset = actualOffset;
+
+        f.seek(newNextFreeOffset);
 
         // Update filesystem header
         fileCount++;
-        int newNextFreeOffset = (int) f.length();
 
         buf = ByteBuffer.allocate(2).order(ByteOrder.LITTLE_ENDIAN);
         buf.putShort((short) fileCount);
@@ -304,7 +314,7 @@ public class zvfs {
             currDataOffset = currDataOffset + file.length;
         }
 
-        int freeEntryOffset = 0;
+        int freeEntryOffset;
         int flags;
         int nextFreeOffset = alignTo64(currDataOffset);
         int newFileCount = activeFiles.size();
