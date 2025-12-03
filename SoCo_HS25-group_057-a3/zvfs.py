@@ -130,10 +130,17 @@ def add_file_to_fs(fs_filename, real_filename):
         # Write file data at the end
         f.seek(0, 2)      # Jump to end of file
         f.write(data)
+        next_free = f.tell()    # f.tell() captures postion right now, wich is at the end of file
+        actual_offset = align_to64(next_free)
+        difference = actual_offset - next_free
+        if difference: 
+            f.write(b'\x00' * difference)
+        next_free = actual_offset
+
+
 
         # Header: file_count and next_free_offset update
         file_count += 1
-        next_free = f.tell()    # f.tell() captures postion right now, wich is at the end of file
         f.seek(12)
         f.write(struct.pack('H', file_count))
         f.seek(28)
@@ -322,7 +329,10 @@ def defragment_file_system(fs_filename):
         for file in active_files:
             f.seek(file['new_start'])
             f.write(file['data'])
-        f.truncate(new_next_free_offset)
+            difference = new_next_free_offset - f.tell()
+            if difference: 
+                f.write(b'\x00' * difference)
+        
 
         f.seek(9)
         f.write(struct.pack('B', flags))
@@ -332,6 +342,8 @@ def defragment_file_system(fs_filename):
         f.write(struct.pack('I', new_next_free_offset))
         f.write(struct.pack('I', free_entry_offset))
         f.write(struct.pack('H', 0))
+        f.truncate(new_next_free_offset)
+        
 
         freed_bytes = abs(old_total_data_end - new_next_free_offset)
         print(f'{del_count} file(s) have been deleted and a total of {freed_bytes} bytes have been freed.')
