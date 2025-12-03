@@ -9,6 +9,8 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+
 
 
 public class zvfs {
@@ -263,7 +265,7 @@ public class zvfs {
             }
             String fileName = new String(nameBytes, 0, end, StandardCharsets.UTF_8);
             
-            if (fileName == '') {
+            if (fileName.isEmpty()) {
                 continue;
             }
             int deletedFlag = entryBytes[41] & 0xFF;
@@ -358,7 +360,8 @@ public class zvfs {
         f.write(shortBuffer.array());
 
         int freedBytes = oldDataEnd - nextFreeOffset;
-        System.out.printf("%d files have been defragmented and a total of %d bytes have been freed.%n", delCount, freedBytes);      
+        System.out.printf("%d files have been defragmented and a total of %d bytes have been freed.%n", delCount, freedBytes);   
+        f.close();   
 }
 
 private static int alignTo64(int n){
@@ -595,7 +598,7 @@ private static int alignTo64(int n){
             listFileFromFS(fsFilename);
         } else if (args.length >= 2 && args[0].equals("dfrgfs")) {
             String fsFilename = args[1];
-            defragmentFilesystem(fsFilename);
+            defragmentFileSystem(fsFilename);
         } else if (args.length >= 3 && args[0].equals("catfs")) {
             String filename = args[1];
             String realFilename = args[2];
