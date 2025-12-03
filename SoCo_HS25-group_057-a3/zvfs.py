@@ -265,7 +265,7 @@ def defragment_file_system(fs_filename):
             i += 1
 
             file_name = entry[0:32].split(b'\x00')[0].decode()
-            if file_name == "":
+            if file_name == '':
                 continue
 
             deleted_flag = entry[41]
@@ -356,7 +356,7 @@ def show_file(fs_filename, real_filename):
             print("File not Found")
             return
 
-        # # Get data position
+        # Get data position
         cur_file_data_start = struct.unpack('I', entry[32:36])[0]
         cur_file_data_length = struct.unpack('I', entry[36:40])[0]
 
