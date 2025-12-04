@@ -252,7 +252,6 @@ public class zvfs {
         f.readFully(headerBytes);
         ByteBuffer header = ByteBuffer.wrap(headerBytes).order(ByteOrder.LITTLE_ENDIAN);
 
-        int fileCount = header.getShort(12) & 0xFFFF;
         int fileCapacity = header.getShort(14) & 0xFFFF;
         int entrySize = header.getShort(16) & 0xFFFF;
         int fileTableOffset = header.getInt(20);
@@ -500,7 +499,7 @@ private static int alignTo64(int n){
 
         f.close();
 
-        System.out.println("Deleted " + realFilename + "from your filesystem.");
+        System.out.println("Deleted " + realFilename + " from your filesystem.");
     }
 
     public static void listFileFromFS(String fsFilename) throws IOException{
