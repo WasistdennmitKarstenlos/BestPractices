@@ -2,7 +2,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.io.RandomAccessFile; 
+import java.io.RandomAccessFile;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -10,8 +10,6 @@ import java.util.Arrays;
 import java.util.List;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-
-
 
 public class zvfs {
 
@@ -24,23 +22,23 @@ public class zvfs {
         header.order(ByteOrder.LITTLE_ENDIAN);
 
         // Write the name
-        header.put("ZVFSDSK1".getBytes());   // First 8 bytes
-        header.put((byte)1);           // Version number
-        header.put((byte)0);           // Flags
-        header.put((byte)0);           // Reserved0
-        header.put((byte)0);           // Reserved0
+        header.put("ZVFSDSK1".getBytes()); // First 8 bytes
+        header.put((byte) 1); // Version number
+        header.put((byte) 0); // Flags
+        header.put((byte) 0); // Reserved0
+        header.put((byte) 0); // Reserved0
 
         // short -> 2 bytes
-        header.putShort((short)0);     // file count
-        header.putShort((short)32);    // file capacity
-        header.putShort((short)64);    // entry size
-        header.put((byte)0);           // reserved1
-        header.put((byte)0);           // reserved1
-        header.putInt(64);       // file_table_offset
-        header.putInt(33 * 64);        // data start
-        header.putInt(33 * 64);        // Next free space
-        header.putInt(0);       // free_entry_offset
-        header.putShort((short)0);     // deleted files
+        header.putShort((short) 0); // file count
+        header.putShort((short) 32); // file capacity
+        header.putShort((short) 64); // entry size
+        header.put((byte) 0); // reserved1
+        header.put((byte) 0); // reserved1
+        header.putInt(64); // file_table_offset
+        header.putInt(33 * 64); // data start
+        header.putInt(33 * 64); // Next free space
+        header.putInt(0); // free_entry_offset
+        header.putShort((short) 0); // deleted files
 
         // Fill rest of header with zeroes
         header.put(new byte[26]);
@@ -48,13 +46,12 @@ public class zvfs {
         // Write finished header to file
         f.write(header.array());
 
-        // Write the rest of the file as empty slots for files 
+        // Write the rest of the file as empty slots for files
         byte[] emptyEntries = new byte[32 * 64];
         f.write(emptyEntries);
         f.close();
         System.out.println("Empty Filesystem \"" + filename + "\" created.");
     }
-
 
     public static void getInfoFile(String filename) throws IOException {
         try {
@@ -107,16 +104,14 @@ public class zvfs {
             System.out.println("Free slots: " + (file_capacity - files_present - files_deleted));
             System.out.println("Deleted files: " + files_deleted);
             System.out.println("Total file size: " + size + " bytes");
-        } 
-        catch (Exception e) {
-        System.out.println("Fehler: " + e.getMessage());
-        e.printStackTrace();
+        } catch (Exception e) {
+            System.out.println("Fehler: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
-}
-
 
     public static void addFileToFS(String fsFilename, String realFilename) throws IOException {
-    //Read content of the real file into a byte array
+        // Read content of the real file into a byte array
         byte[] data = Files.readAllBytes(Paths.get(realFilename));
 
         // Convert filename to bytes and adjust length to 32 bytes
@@ -137,7 +132,7 @@ public class zvfs {
         int nextFreeOffset = alignTo64(header.getInt(28));
 
         // Check if file with same name already exists
-        if(fileExistsInFS(f, realFilename, fileCapacity, entrySize) != -1){
+        if (fileExistsInFS(f, realFilename, fileCapacity, entrySize) != -1) {
             System.out.println("File " + realFilename + " already exists in filesystem! Please choose another name.");
             f.close();
             return;
@@ -176,7 +171,7 @@ public class zvfs {
         f.seek(freeEntryPos);
         f.write(name);
 
-        //start
+        // start
         ByteBuffer buf = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN);
         buf.putInt(nextFreeOffset);
         f.write(buf.array());
@@ -186,9 +181,9 @@ public class zvfs {
         buf.putInt(data.length);
         f.write(buf.array());
 
-        f.write(new byte[] {0});     // type = 0
-        f.write(new byte[] {0});     // flag = 0 not deleted
-        f.write(new byte[] {0, 0});  // reserved0 
+        f.write(new byte[] { 0 }); // type = 0
+        f.write(new byte[] { 0 }); // flag = 0 not deleted
+        f.write(new byte[] { 0, 0 }); // reserved0
 
         // created timestamp 8 Bytes, UNIX-time in seconds
         long createdTime = System.currentTimeMillis() / 1000L;
@@ -199,7 +194,7 @@ public class zvfs {
         // reserved1
         f.write(new byte[12]);
 
-        f.write(new byte[entrySize - 32 - 4 - 4 - 1 - 1 - 2 - 8 - 12]);  // pad rest of entry with 0
+        f.write(new byte[entrySize - 32 - 4 - 4 - 1 - 1 - 2 - 8 - 12]); // pad rest of entry with 0
 
         // Append file data at end of fs file
         f.seek(f.length());
@@ -207,7 +202,7 @@ public class zvfs {
         int newNextFreeOffset = (int) f.length();
         int actualOffset = alignTo64(newNextFreeOffset);
         int difference = actualOffset - newNextFreeOffset;
-        
+
         if (difference > 0) {
             f.write(new byte[difference]);
         }
@@ -221,12 +216,12 @@ public class zvfs {
 
         buf = ByteBuffer.allocate(2).order(ByteOrder.LITTLE_ENDIAN);
         buf.putShort((short) fileCount);
-        f.seek(12);                       // update file count
+        f.seek(12); // update file count
         f.write(buf.array());
 
         buf = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN);
         buf.putInt(newNextFreeOffset);
-        f.seek(28);                       // update Next free offset
+        f.seek(28); // update Next free offset
         f.write(buf.array());
 
         f.close();
@@ -234,17 +229,16 @@ public class zvfs {
         // Inform that file was added
         System.out.println("Added file \"" + realFilename + "\" to filesystem \"" + fsFilename + "\".");
 
-}
+    }
 
     static class ActiveFile {
-            byte[] data;
-            String name;
-            int oldStart;
-            int length;
-            long time;
-            int newStart;
-        }
-
+        byte[] data;
+        String name;
+        int oldStart;
+        int length;
+        long time;
+        int newStart;
+    }
 
     public static void defragmentFileSystem(String fsFilename) throws IOException {
         RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
@@ -266,14 +260,14 @@ public class zvfs {
             byte[] entryBytes = new byte[entrySize];
             f.readFully(entryBytes);
             ByteBuffer entry = ByteBuffer.wrap(entryBytes).order(ByteOrder.LITTLE_ENDIAN);
-            i +=1;
+            i += 1;
             byte[] nameBytes = Arrays.copyOfRange(entryBytes, 0, 32);
             int end = 0;
             while (end < nameBytes.length && nameBytes[end] != 0) {
-                 end++;
+                end++;
             }
             String fileName = new String(nameBytes, 0, end, StandardCharsets.UTF_8);
-            
+
             if (fileName.isEmpty()) {
                 continue;
             }
@@ -284,8 +278,6 @@ public class zvfs {
                 continue;
             }
 
-            
-            
             int oldStartOffset = entry.getInt(32);
             int length = entry.getInt(36);
             long timestamp = entry.getLong(44);
@@ -317,17 +309,16 @@ public class zvfs {
         int flags;
         int nextFreeOffset = alignTo64(currDataOffset);
         int newFileCount = activeFiles.size();
-        if (newFileCount < fileCapacity){
-        flags = 0;
-        freeEntryOffset = fileTableOffset + newFileCount*entrySize;
-        }
-        else{
+        if (newFileCount < fileCapacity) {
+            flags = 0;
+            freeEntryOffset = fileTableOffset + newFileCount * entrySize;
+        } else {
             flags = 1;
             freeEntryOffset = 0;
         }
         f.seek(fileTableOffset);
-        
-        for (ActiveFile file : activeFiles){
+
+        for (ActiveFile file : activeFiles) {
             ByteBuffer entryBuf = ByteBuffer.allocate(entrySize).order(ByteOrder.LITTLE_ENDIAN);
             byte[] nameBytes = file.name.getBytes(StandardCharsets.UTF_8);
             nameBytes = Arrays.copyOf(nameBytes, 32);
@@ -344,9 +335,9 @@ public class zvfs {
         }
         int remainingEntries = fileCapacity - activeFiles.size();
         if (remainingEntries > 0) {
-        f.write(new byte[remainingEntries * entrySize]);
+            f.write(new byte[remainingEntries * entrySize]);
         }
-        for (ActiveFile file : activeFiles){
+        for (ActiveFile file : activeFiles) {
             f.seek(file.newStart);
             f.write(file.data);
         }
@@ -355,31 +346,31 @@ public class zvfs {
         f.write((byte) flags);
         f.seek(12);
         ByteBuffer fileCountBuffer = ByteBuffer.allocate(2).order(ByteOrder.LITTLE_ENDIAN);
-        fileCountBuffer.putShort((short)newFileCount);
+        fileCountBuffer.putShort((short) newFileCount);
         f.write(fileCountBuffer.array());
         f.seek(28);
         ByteBuffer nextOffsetBuffer = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN);
-        nextOffsetBuffer.putInt((int)nextFreeOffset);
+        nextOffsetBuffer.putInt((int) nextFreeOffset);
         f.write(nextOffsetBuffer.array());
         ByteBuffer entryOffsetBuffer = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN);
-        entryOffsetBuffer.putInt((int)freeEntryOffset);
+        entryOffsetBuffer.putInt((int) freeEntryOffset);
         f.write(entryOffsetBuffer.array());
         ByteBuffer shortBuffer = ByteBuffer.allocate(2).order(ByteOrder.LITTLE_ENDIAN);
-        shortBuffer.putShort((short)0);
+        shortBuffer.putShort((short) 0);
         f.write(shortBuffer.array());
 
         int freedBytes = oldDataEnd - nextFreeOffset;
-        System.out.printf("%d files have been defragmented and a total of %d bytes have been freed.%n", delCount, freedBytes);   
-        f.close();   
-}
-
-private static int alignTo64(int n){
-    if (n % 64 == 0) {
-        return n;
+        System.out.printf("%d files have been defragmented and a total of %d bytes have been freed.%n", delCount,
+                freedBytes);
+        f.close();
     }
-    return n + 64 - n%64;
-}
 
+    private static int alignTo64(int n) {
+        if (n % 64 == 0) {
+            return n;
+        }
+        return n + 64 - n % 64;
+    }
 
     public static void showFile(String fsFilename, String realFilename) throws IOException {
         RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
@@ -415,7 +406,7 @@ private static int alignTo64(int n){
         f.close();
     }
 
-    public static void getFileFromFS(String fsFilename, String realFilename) throws IOException{
+    public static void getFileFromFS(String fsFilename, String realFilename) throws IOException {
         // Open fs in read write mode
         RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
 
@@ -450,15 +441,15 @@ private static int alignTo64(int n){
         byte[] fileData = new byte[curFileDataLength];
         f.seek(curFileDataStart);
         f.readFully(fileData);
-        
+
         Files.write(Paths.get(realFilename), fileData);
-        
+
         f.close();
 
         System.out.println("Extracted " + realFilename + " to your disk.");
     }
 
-    public static void removeFileFromFS(String fsFilename, String realFilename) throws IOException{
+    public static void removeFileFromFS(String fsFilename, String realFilename) throws IOException {
         // Open fs in read write mode
         RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
 
@@ -481,20 +472,20 @@ private static int alignTo64(int n){
             return;
         }
 
-        // Update file_entry: Set flag to 1 
+        // Update file_entry: Set flag to 1
         f.seek(64 + fileIndex * entrySize + 41);
-        f.write(new byte[] {1});
+        f.write(new byte[] { 1 });
 
-        // Update header: decrement file_count 
+        // Update header: decrement file_count
         ByteBuffer buf = ByteBuffer.allocate(2).order(ByteOrder.LITTLE_ENDIAN);
         buf.putShort((short) (fileCount - 1));
-        f.seek(12);                      // update file count
+        f.seek(12); // update file count
         f.write(buf.array());
 
         // Update header: increment deletedFiles
         buf.clear();
         buf.putShort((short) (deletedFiles + 1));
-        f.seek(36);                      // update file count
+        f.seek(36); // update file count
         f.write(buf.array());
 
         f.close();
@@ -502,7 +493,7 @@ private static int alignTo64(int n){
         System.out.println("Deleted " + realFilename + " from your filesystem.");
     }
 
-    public static void listFileFromFS(String fsFilename) throws IOException{
+    public static void listFileFromFS(String fsFilename) throws IOException {
         // Open fs in read write mode
         RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
 
@@ -517,7 +508,7 @@ private static int alignTo64(int n){
 
         System.out.printf("%-32s %-15s %-20s%n", "Filename", "Size (bytes)", "Created (UNIX time)");
         System.out.println("--------------------------------------------------------------");
-        
+
         for (int i = 0; i < fileCapacity; i++) {
             long entryPos = 64L + i * entrySize;
             f.seek(entryPos);
@@ -549,7 +540,8 @@ private static int alignTo64(int n){
 
     // Helper method to check if file exists in filesystem
     // Returns index of file if found, -1 otherwise
-    public static int fileExistsInFS(RandomAccessFile f, String filename, int fileCapacity, int entrySize) throws IOException {
+    public static int fileExistsInFS(RandomAccessFile f, String filename, int fileCapacity, int entrySize)
+            throws IOException {
         byte[] nameToFind = padFilename(filename);
 
         for (int i = 0; i < fileCapacity; i++) {
@@ -559,11 +551,12 @@ private static int alignTo64(int n){
             f.readFully(entry);
 
             byte[] entryName = Arrays.copyOfRange(entry, 0, 32);
-            byte isDeleted = entry[41];  // Flag is at byte 41, not 12
+            byte isDeleted = entry[41]; // Flag is at byte 41, not 12
 
-            if(Arrays.equals(nameToFind, entryName) && isDeleted == 0){
+            if (Arrays.equals(nameToFind, entryName) && isDeleted == 0) {
                 return i;
-            };
+            }
+            ;
         }
         return -1;
     }
@@ -573,7 +566,7 @@ private static int alignTo64(int n){
         String basename = new File(filename).getName();
         byte[] paddedName = new byte[32];
         byte[] nameBytes = basename.getBytes(StandardCharsets.UTF_8);
-        
+
         for (int i = 0; i < 31; i++) {
             if (i < nameBytes.length) {
                 paddedName[i] = nameBytes[i];
@@ -611,8 +604,7 @@ private static int alignTo64(int n){
             String filename = args[1];
             String realFilename = args[2];
             showFile(filename, realFilename);
-        }
-        else {
+        } else {
             System.out.println("Usage:");
             System.out.println("  java zvfs mkfs <filename>");
             System.out.println("  java zvfs gifs <filename>");
@@ -621,10 +613,6 @@ private static int alignTo64(int n){
             System.out.println("  java zvfs rmfs <filesystem> <datei>");
             System.out.println("  java zvfs dfrgfs <filename>");
             System.out.println("  java zvfs catfs <filesystem> <datei>");
-        } 
-    } 
+        }
+    }
 }
-
-
-
-
