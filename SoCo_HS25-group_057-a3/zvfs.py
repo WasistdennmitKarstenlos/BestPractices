@@ -11,7 +11,7 @@ def produce_empty_filesystem(filename):
     reserved0 = b'\x00\x00'
     file_count = 0
     file_capacity = 32
-    entry_size = 64
+    file_entry_size = 64
     reserved1 = b'\x00\x00'   # 2 bytes
     file_table_offset = 64
     data_start_offset = 33 * 64
@@ -27,7 +27,7 @@ def produce_empty_filesystem(filename):
         reserved0 +
         struct.pack('H', file_count) + # H -> unsigned short 2 bytes (Ganzzahl von 0 bis 65535)
         struct.pack('H', file_capacity) +
-        struct.pack('H', entry_size) +
+        struct.pack('H', file_entry_size) +
         reserved1 +
         struct.pack('I', file_table_offset) + # I -> unsigned int 4 bytes
         struct.pack('I', data_start_offset) +
@@ -39,7 +39,7 @@ def produce_empty_filesystem(filename):
 
     with open(filename, 'wb') as f:
         f.write(header)
-        f.write(b'\x00' * (32 * entry_size))  # file bigness filesystem1.zvfs -> 64 + 32 * 64 = 2112 bytes
+        f.write(b'\x00' * (file_capacity * file_entry_size))  # file bigness filesystem1.zvfs -> 64 + 32 * 64 = 2112 bytes
 
     print(f'Empty Filesystem "{filename}" created.')
 
@@ -47,14 +47,16 @@ def produce_empty_filesystem(filename):
 def get_info_file(filename):
     f = open(filename, 'rb')
     header = f.read(64)
-    file_capacity = struct.unpack('H', header[14:16])[0]  # [0] because returns tuple
+    file_capacity = struct.unpack('H', header[14:16])[0]  
+    file_entry_size = struct.unpack('H', header[16:18])[0]  
+    file_table_offset = struct.unpack('I', header[20:24])[0]  
 
     files_present = 0
     files_deleted = 0
-    f.seek(64)  # goes to byte 64
+    f.seek(file_table_offset)
 
     for i in range(file_capacity):
-        file_entry = f.read(64)
+        file_entry = f.read(file_entry_size)
         name = file_entry[0:32].split(b'\x00')[0]  #takes first 32 bytes and if name shorter cuts out zeros
         flag_deleted = file_entry[41]
         if flag_deleted == 1:
@@ -87,20 +89,21 @@ def add_file_to_fs(fs_filename, real_filename):
         file_count = struct.unpack('H', header[12:14])[0]
         file_capacity = struct.unpack('H', header[14:16])[0]
         entry_size = struct.unpack('H', header[16:18])[0]
+        file_table_offset = struct.unpack('I', header[20:24])[0]
         next_free_offset = struct.unpack('I', header[28:32])[0]
         
-        found, _, _ = find_file_entry (f, entry_size, file_capacity, real_filename)
+        found, _, _ = find_file_entry (f, entry_size, file_capacity, real_filename, file_table_offset)
         if found:
             print(f"File {real_filename} already exists in filesystem! Please choose another name.")
             return
 
         # Find free file entry
         i = 0
-        f.seek(64)
+        f.seek(file_table_offset)
         while i < file_capacity:
             entry = f.read(entry_size)
             if entry == b'\x00' * entry_size:
-                free_entry = 64 + i * entry_size
+                free_entry = file_table_offset + i * entry_size
                 break
             i += 1
         else:
@@ -154,9 +157,10 @@ def get_file_from_fs(fs_filename, find_filename):
         header = f.read(64)
         file_capacity = struct.unpack('H', header[14:16])[0]
         entry_size = struct.unpack('H', header[16:18])[0]
+        file_table_offset = struct.unpack('I', header[20:24])[0]
         
         # Find file if exists
-        found, entry_index, entry = find_file_entry(f, entry_size, file_capacity, find_filename)
+        found, _, entry = find_file_entry(f, entry_size, file_capacity, find_filename, file_table_offset)
 
         if not found:
             print("File not Found")
@@ -185,17 +189,18 @@ def remove_file_from_fs(fs_filename, delete_filename):
         file_count = struct.unpack('H', header[12:14])[0]
         file_capacity = struct.unpack('H', header[14:16])[0]
         entry_size = struct.unpack('H', header[16:18])[0]
+        file_table_offset = struct.unpack('I', header[20:24])[0]
         deleted_files = struct.unpack('H', header[36:38])[0]
         
         # Find file if exists
-        found, entry_index, entry = find_file_entry(f, entry_size, file_capacity, delete_filename)
+        found, entry_index, _ = find_file_entry(f, entry_size, file_capacity, delete_filename, file_table_offset)
 
         if not found:
             print("File not Found")
             return
         
         # Update file_entry: Set flag to 1 
-        f.seek(64 + entry_index * entry_size + 41)
+        f.seek(file_table_offset + entry_index * entry_size + 41)
         f.write(struct.pack('B', 1))
         
         # Update header: decrement file_count
@@ -229,9 +234,9 @@ def list_from_fs(fs_filename):
 
     
 # Utility function that returns a file_entry for a given find_filename if it exists in the file system.
-def find_file_entry(f, entry_size, file_capacity, find_filename):
+def find_file_entry(f, entry_size, file_capacity, find_filename, file_table_offset):
         i = 0
-        f.seek(64)
+        f.seek(file_table_offset)
         
         for i in range(file_capacity):
             entry = f.read(entry_size)
@@ -361,8 +366,9 @@ def show_file(fs_filename, real_filename):
         header = f.read(64)
         file_capacity = struct.unpack('H', header[14:16])[0]
         entry_size = struct.unpack('H', header[16:18])[0]
+        file_table_offset = struct.unpack('I', header[20:24])[0]  
         # Find file if exists
-        found, entry_index, entry = find_file_entry(f, entry_size, file_capacity, real_filename)
+        found, _, entry = find_file_entry(f, entry_size, file_capacity, real_filename, file_table_offset)
 
         if not found:
             print("File not Found")
