@@ -126,7 +126,7 @@ python zvfs.py dfrgfs filesystem1.zvfs
 ```
 ### Output
 ```bash
-1 file(s) have been deleted and a total of 24 bytes have been freed.
+1 file(s) have been deleted and a total of 64 bytes have been freed.
 ```
 
 ### Input
