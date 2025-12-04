@@ -574,11 +574,9 @@ private static int alignTo64(int n){
         byte[] paddedName = new byte[32];
         byte[] nameBytes = basename.getBytes(StandardCharsets.UTF_8);
         
-        for (int i = 0; i < 32; i++) {
+        for (int i = 0; i < 31; i++) {
             if (i < nameBytes.length) {
                 paddedName[i] = nameBytes[i];
-            } else {
-                paddedName[i] = 0;  // pad with zeros
             }
         }
         return paddedName;
