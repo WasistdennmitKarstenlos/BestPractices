@@ -92,7 +92,7 @@ def add_file_to_fs(fs_filename, real_filename):
         file_table_offset = struct.unpack('I', header[20:24])[0]
         next_free_offset = struct.unpack('I', header[28:32])[0]
         
-        found, _, _ = find_file_entry (f, entry_size, file_capacity, real_filename, file_table_offset)
+        found, _, _ = find_file_entry (f, entry_size, file_capacity, name, file_table_offset)
         if found:
             print(f"File {real_filename} already exists in filesystem! Please choose another name.")
             return
