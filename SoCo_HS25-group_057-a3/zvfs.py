@@ -345,7 +345,7 @@ def defragment_file_system(fs_filename):
         f.truncate(new_next_free_offset)
         
 
-        freed_bytes = abs(old_total_data_end - new_next_free_offset)
+        freed_bytes = old_total_data_end - new_next_free_offset
         print(f'{del_count} file(s) have been deleted and a total of {freed_bytes} bytes have been freed.')
 
 
