@@ -571,8 +571,9 @@ private static int alignTo64(int n){
 
     // Helper method to pad filename to 32 bytes
     private static byte[] padFilename(String filename) {
+        String basename = new File(filename).getName();
         byte[] paddedName = new byte[32];
-        byte[] nameBytes = filename.getBytes(StandardCharsets.UTF_8);
+        byte[] nameBytes = basename.getBytes(StandardCharsets.UTF_8);
         
         for (int i = 0; i < 32; i++) {
             if (i < nameBytes.length) {
