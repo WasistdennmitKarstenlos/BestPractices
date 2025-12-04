@@ -538,7 +538,7 @@ private static int alignTo64(int n){
                 byte[] nameBytes = Arrays.copyOfRange(entry, 0, 32);
                 String name = new String(nameBytes, StandardCharsets.UTF_8).trim();
                 int size = entryBuf.getInt(36);
-                long createdTime = entryBuf.getLong(40);
+                long createdTime = entryBuf.getLong(44);
 
                 System.out.printf("%-32s %-15d %-20d%n", name, size, createdTime);
             }
