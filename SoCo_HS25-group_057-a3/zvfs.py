@@ -359,10 +359,10 @@ def align_to64(numb):
 def show_file(fs_filename, real_filename):
      with open(fs_filename, 'rb') as f:
         header = f.read(64)
-        file_count = struct.unpack('H', header[12:14])[0]
+        file_capacity = struct.unpack('H', header[14:16])[0]
         entry_size = struct.unpack('H', header[16:18])[0]
         # Find file if exists
-        found, entry_index, entry = find_file_entry(f, entry_size, file_count, real_filename)
+        found, entry_index, entry = find_file_entry(f, entry_size, file_capacity, real_filename)
 
         if not found:
             print("File not Found")
