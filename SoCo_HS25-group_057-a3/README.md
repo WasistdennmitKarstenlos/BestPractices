@@ -312,13 +312,17 @@ java zvfs.java lsfs filesystem2.zvfs
 Filename                         Size (bytes)    Created (UNIX time) 
 --------------------------------------------------------------
 test_file2.txt                   26              1764959090
-```
 
+```
 # Challenging things while translating from Python to Java
 -Very time consuming to write Code in Java
 -The Syntax is completely new
 -the struct library is so much easier than bytebuffer rituals
 
+# Python Java Version Interoperability
+Both version "work with each other"
+A file/filesystem created by the Python version can be used by the Java
+and the other way around. This has been tested sufficiently.
  
 # Use of AI
 1.How does struct pack and unpack work. Explain me deep with bytes
