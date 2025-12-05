@@ -312,7 +312,23 @@ Filename                         Size (bytes)    Created (UNIX time)
 test_file2.txt                   26              1764959090
 ```
 
-
+# Challenging things while translating from Python to Java
+-Very time consuming to write Code in Java
+-The Syntax is completely new
+-the struct library is so much easier than bytebuffer rituals
 
 
 # Use of AI
+1.How does struct pack and unpack work. Explain me deep with bytes
+2.I dont get the addfs method. Can you explain me how is the structure with this. Where should I begin?
+3.What does f.seek do
+4.How does bytebuffer work in Java? Explain me deep and as if I am a kid
+5.Why does eco in windows produces 32 byte files???
+6.explain the python struct module
+7.explain f.write
+8.but what if i need to read from a certain byte position?
+9.does f.read(32) move 32 bytes ahead every time it is called?
+10.is it possible that f.tell() remains the same after f.read()?
+11.with open(fs_filename, 'rb') as f: give me the r, b, rb etc.
+12.does f.read work the same in java and python?
+13.how to set minimum length of print in java.
