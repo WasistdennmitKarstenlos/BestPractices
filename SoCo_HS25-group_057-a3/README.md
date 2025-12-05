@@ -13,7 +13,9 @@ Empty Filesystem "filesystem1.zvfs" created.
 ### Input
 ```bash
 echo Hello, world! > test_file1.txt
+or Windows: [byte[]][char[]]"Hello, world!" + [byte[]]0x0A | Set-Content -Path test_file1.txt -Encoding Byte
 echo The weather is nice today > test_file2.txt
+or Windows: [byte[]][char[]]"The weather is nice today" + [byte[]]0x0A | Set-Content -Path test_file2.txt -Encoding Byte
 ```
 ### Output
 (None)
@@ -317,13 +319,13 @@ test_file2.txt                   26              1764959090
 -The Syntax is completely new
 -the struct library is so much easier than bytebuffer rituals
 
-
+ 
 # Use of AI
 1.How does struct pack and unpack work. Explain me deep with bytes
 2.I dont get the addfs method. Can you explain me how is the structure with this. Where should I begin?
 3.What does f.seek do
 4.How does bytebuffer work in Java? Explain me deep and as if I am a kid
-5.Why does eco in windows produces 32 byte files???
+5.Why does eco in windows produces 32 byte files and how do I solve it???
 6.explain the python struct module
 7.explain f.write
 8.but what if i need to read from a certain byte position?
