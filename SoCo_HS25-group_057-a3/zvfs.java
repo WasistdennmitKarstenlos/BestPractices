@@ -111,13 +111,7 @@ public class zvfs {
     }
 
     public static void addFileToFS(String fsFilename, String realFilename) throws IOException {
-        // Read content of the real file into a byte array
-        byte[] data = Files.readAllBytes(Paths.get(realFilename));
-
-        // Convert filename to bytes and adjust length to 32 bytes
-        byte[] name = padFilename(realFilename);
-
-        // Open fs in read write mode
+         // Open fs in read write mode
         RandomAccessFile f = new RandomAccessFile(fsFilename, "rw");
 
         // Read the header
@@ -129,7 +123,6 @@ public class zvfs {
         int fileCount = header.getShort(12) & 0xFFFF;
         int fileCapacity = header.getShort(14) & 0xFFFF;
         int entrySize = header.getShort(16) & 0xFFFF;
-        int nextFreeOffset = alignTo64(header.getInt(28));
 
         // Check if file with same name already exists
         if (fileExistsInFS(f, realFilename, fileCapacity, entrySize) != -1) {
@@ -137,6 +130,13 @@ public class zvfs {
             f.close();
             return;
         }
+
+        byte[] name = padFilename(realFilename);
+        byte[] data = Files.readAllBytes(Paths.get(realFilename));
+        int realFileSize = data.length;
+
+
+        int nextFreeOffset = alignTo64(header.getInt(28));
 
         // Search for a free entry in file table, 32 zeros
         long freeEntryPos = -1;
@@ -171,14 +171,15 @@ public class zvfs {
         f.seek(freeEntryPos);
         f.write(name);
 
-        // start
+        // write offset
         ByteBuffer buf = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN);
+        buf.clear();
         buf.putInt(nextFreeOffset);
         f.write(buf.array());
 
         // length
         buf.clear();
-        buf.putInt(data.length);
+        buf.putInt(realFileSize);
         f.write(buf.array());
 
         f.write(new byte[] { 0 }); // type = 0
@@ -401,8 +402,12 @@ public class zvfs {
         f.seek(fileDataStart);
         byte[] fileData = new byte[fileDataLength];
         f.readFully(fileData);
-        String text = new String(fileData, StandardCharsets.UTF_8);
-        System.out.println(text);
+        try {
+            String text = new String(fileData, 0, fileData.length, StandardCharsets.UTF_8);
+            System.out.println(text);
+        } catch (Exception e) {
+            System.out.println("This file is binary and cannot be safely displayed.");
+        }
         f.close();
     }
 

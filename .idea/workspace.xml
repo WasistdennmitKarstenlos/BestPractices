@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="9dd3a617-5671-45f2-a8bf-fae46631330a" name="Changes" comment="Adjusted addfs command:&#10;-edited add_file_to_fs()&#10;-added fields type, flag, reserved0, created, reserved1" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Python Script" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 3
+}</component>
+  <component name="ProjectId" id="35OQFjvXdlhHYSkNlXmdoDt8ggY" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python.count_lines.executor": "Run",
+    "Python.erroring.executor": "Run",
+    "Python.mytime.executor": "Run",
+    "Python.zvfs.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "C:/Users/lenny/OneDrive/Dokumente/Studium/Hs25/Software Construction-Assignment2/hs25_soco-group_057",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-e0ed3721d81e-36ea0e71a18c-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-251.25410.159" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="9dd3a617-5671-45f2-a8bf-fae46631330a" name="Changes" comment="" />
+      <created>1762978539553</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1762978539553</updated>
+      <workItem from="1762978541263" duration="7807000" />
+      <workItem from="1763135560166" duration="6169000" />
+      <workItem from="1763744352560" duration="9393000" />
+      <workItem from="1763815326452" duration="945000" />
+      <workItem from="1763973861580" duration="1243000" />
+      <workItem from="1764246163708" duration="9967000" />
+      <workItem from="1764513046375" duration="6804000" />
+      <workItem from="1764749305059" duration="13000" />
+    </task>
+    <task id="LOCAL-00001" summary="Create empty filesystem with header&#10;&#10;- Implement mkfs command to create a new .zvfs file&#10;- Write 64-byte header with appropriate metadata fields&#10;- Initialize empty file entry table with 32 empty entries (64 bytes each)&#10;- function read_first150_bytes and show command to read binary file, but not necessary in Project/PDF">
+      <option name="closed" value="true" />
+      <created>1762987135809</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1762987135809</updated>
+    </task>
+    <task id="LOCAL-00002" summary="&quot;Showcase Step 1.1&quot;">
+      <option name="closed" value="true" />
+      <created>1762987698266</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1762987698266</updated>
+    </task>
+    <task id="LOCAL-00003" summary="&quot;Showcase Step 1.1&quot;">
+      <option name="closed" value="true" />
+      <created>1762988274551</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1762988274551</updated>
+    </task>
+    <task id="LOCAL-00004" summary=" Get information for a file&#10; -Implementing gifs command">
+      <option name="closed" value="true" />
+      <created>1763141466482</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1763141466482</updated>
+    </task>
+    <task id="LOCAL-00005" summary="Implementing addfs command:&#10;-Add file to filesystem&#10;-Adjusted main">
+      <option name="closed" value="true" />
+      <created>1763815723198</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1763815723198</updated>
+    </task>
+    <task id="LOCAL-00006" summary="Adjusted addfs command:&#10;-edited add_file_to_fs()&#10;-added fields type, flag, reserved0, created, reserved1">
+      <option name="closed" value="true" />
+      <created>1763974799710</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1763974799710</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Create empty filesystem with header&#10;&#10;- Implement mkfs command to create a new .zvfs file&#10;- Write 64-byte header with appropriate metadata fields&#10;- Initialize empty file entry table with 32 empty entries (64 bytes each)&#10;- function read_first150_bytes and show command to read binary file, but not necessary in Project/PDF" />
+    <MESSAGE value="&quot;Showcase Step 1.1&quot;" />
+    <MESSAGE value=" Get information for a file&#10; -Implementing gifs command" />
+    <MESSAGE value="Implementing addfs command:&#10;-Add file to filesystem&#10;-Adjusted main" />
+    <MESSAGE value="Adjusted addfs command:&#10;-edited add_file_to_fs()&#10;-added fields type, flag, reserved0, created, reserved1" />
+    <option name="LAST_COMMIT_MESSAGE" value="Adjusted addfs command:&#10;-edited add_file_to_fs()&#10;-added fields type, flag, reserved0, created, reserved1" />
+  </component>
+  <component name="com.intellij.coverage.CoverageDataManagerImpl">
+    <SUITE FILE_PATH="coverage/hs25_soco_group_057$count_lines.coverage" NAME="count_lines Coverage Results" MODIFIED="1764621289105" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/SoCo_HS25-group_057-a3" />
+    <SUITE FILE_PATH="coverage/hs25_soco_group_057$erroring.coverage" NAME="erroring Coverage Results" MODIFIED="1764514078383" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/../../software construction/Vorbereitung/Summaries Lessons/Lesson4Sum-interpreter-protocol/protocols" />
+    <SUITE FILE_PATH="coverage/hs25_soco_group_057$mytime.coverage" NAME="mytime Coverage Results" MODIFIED="1764514448783" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/../../software construction/Vorbereitung/Summaries Lessons/Lesson4Sum-interpreter-protocol/protocols" />
+    <SUITE FILE_PATH="coverage/hs25_soco_group_057$zvfs.coverage" NAME="zvfs Coverage Results" MODIFIED="1762985875617" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/SoCo_HS25-group_057-a3" />
+  </component>
+</project>
