@@ -338,3 +338,10 @@ and the other way around. This has been tested sufficiently.
 11.with open(fs_filename, 'rb') as f: give me the r, b, rb etc.
 12.does f.read work the same in java and python?
 13.how to set minimum length of print in java.
+14.Why does freed_bytes become negative?
+15.How does seek work exactly in the context of the ZVFS file?
+16.How does seek work exactly in the context of the ZVFS file?
+17.Which Java functions correspond to Python’s struct.unpack and reading bytes? What works differently between the languages?
+18.In Java, can I use Files.readAllBytes(Paths.get(realFilename)) to read the header?
+19.How can I make a list of dicts in Java and add elements to it?
+20.How do I read the timestamp: timestamp = struct.unpack('Q', entry[44:52])[0] in Java?
