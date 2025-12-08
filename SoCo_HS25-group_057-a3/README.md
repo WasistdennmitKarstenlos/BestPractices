@@ -84,7 +84,7 @@ File name: filesystem1.zvfs
 Present files: 2
 Free slots: 30
 Deleted files: 0
-Total file size: 2152 bytes
+Total file size: 2240 bytes
 ```
 
 ## 1.8 Delete test file1.txt from the filesystem, and then get the information of the filesystem and list all filesystem files
@@ -107,7 +107,7 @@ File name: filesystem1.zvfs
 Present files: 1
 Free slots: 30
 Deleted files: 1
-Total file size: 2152 bytes
+Total file size: 2240 bytes
 ```
 
 ### Input
